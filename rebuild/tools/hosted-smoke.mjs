@@ -7,13 +7,17 @@ if (!process.argv.includes('--execute')) throw Error('Pass --execute to confirm 
 const path='../docs/private/development-test-accounts.json', fixture=JSON.parse(readFileSync(path,'utf8'))
 const env=Object.fromEntries(readFileSync('.env.local','utf8').split('\n').filter(l=>l.includes('=')).map(l=>{const n=l.indexOf('=');return [l.slice(0,n),l.slice(n+1).replace(/^"|"$/g,'')]}))
 if(fixture.project!=='xdunqjoddcoygamyuhbt'||env.VITE_SUPABASE_URL!=='https://xdunqjoddcoygamyuhbt.supabase.co'||fixture.users.some(u=>!/^render-e2e-[a-f0-9]+-(admin|lender|realtor|vendor)@example\.com$/.test(u.email)))throw Error('Fixture guard failed')
-const fail=(name,error)=>{console.error('FAIL',name,error?.code||'unexpected response');process.exit(1)}
+class TestFailure extends Error {}
+const fail=(name,error)=>{const code=typeof error?.code==='string' && /^[A-Za-z0-9_]{1,48}$/.test(error.code) ? error.code : 'unexpected response';throw new TestFailure(name+': '+code)}
 const ok=(name)=>console.log('PASS',name)
 const clients={}
+const failures=[]
+try {
 for(const u of fixture.users){
  const client=createClient(env.VITE_SUPABASE_URL,env.VITE_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})
+ clients[u.role]={client,id:u.id}
  const {data,error}=await client.auth.signInWithPassword({email:u.email,password:u.password})
- if(error||data.user?.id!==u.id) fail(u.role+' sign-in',error);clients[u.role]={client,id:u.id};ok(u.role+' sign-in')
+ if(error||data.user?.id!==u.id) fail(u.role+' sign-in',error);ok(u.role+' sign-in')
 }
 const {client:lender,id:lenderId}=clients.lender,{client:realtor,id:realtorId}=clients.realtor,{client:vendor,id:vendorId}=clients.vendor,{client:admin}=clients.admin
 for(const {client,id} of Object.values(clients)){
@@ -255,23 +259,25 @@ if(process.argv.includes('--expect-territories')) {
   const start=new Date(Date.now()-60000).toISOString(),end=new Date(Date.now()+300000).toISOString()
   r=await realtor.rpc('admin_grant_territory',{p_territory:territory.id,p_lender:lenderId,p_start:start,p_end:end})
   if(!r.error)fail('nonadmin territory grant denied')
-  let grantId=''
+  let grantId='', operationFailure, cleanupFailure
   try {
     r=await admin.rpc('admin_grant_territory',{p_territory:territory.id,p_lender:lenderId,p_start:start,p_end:end})
-    if(r.error||!r.data)throw Error('Synthetic territory grant failed')
+    if(r.error||!r.data)fail('synthetic territory grant',r.error)
     grantId=r.data
     r=await lender.rpc('member_territories')
-    if(r.error||!r.data.some(x=>x.postal_code==='00000'&&x.name==='SYNTHETIC TEST'))throw Error('Lender could not read synthetic territory')
+    if(r.error||!r.data.some(x=>x.postal_code==='00000'&&x.name==='SYNTHETIC TEST'))fail('lender synthetic territory visibility',r.error)
     r=await vendor.rpc('member_territories')
-    if(r.error||r.data.some(x=>x.postal_code==='00000'))throw Error('Unrelated user saw synthetic territory')
+    if(r.error||r.data.some(x=>x.postal_code==='00000'))fail('unrelated user territory isolation',r.error)
     r=await admin.rpc('admin_territory_audit',{p_territory:territory.id})
-    if(r.error||!r.data.some(x=>x.grant_id===grantId&&x.action==='granted'))throw Error('Synthetic grant audit missing')
-  } finally {
-    if(grantId) {
+    if(r.error||!r.data.some(x=>x.grant_id===grantId&&x.action==='granted'))fail('synthetic territory grant audit',r.error)
+  } catch (error) { operationFailure=error }
+  if(grantId) {
+    try {
       const revoked=await admin.rpc('admin_revoke_territory',{p_grant:grantId})
-      if(revoked.error)throw Error('Synthetic territory grant could not be revoked')
-    }
+      if(revoked.error)fail('synthetic territory grant cleanup',revoked.error)
+    } catch (error) { cleanupFailure=error }
   }
+  if(operationFailure || cleanupFailure) throw new AggregateError([operationFailure,cleanupFailure].filter(Boolean),'Territory test or cleanup failed')
   r=await lender.rpc('member_territories')
   if(r.error||r.data.some(x=>x.postal_code==='00000'))fail('revoked territory remains visible',r.error)
   r=await admin.rpc('admin_territory_audit',{p_territory:territory.id})
@@ -280,4 +286,21 @@ if(process.argv.includes('--expect-territories')) {
 }
 const disabled=await fetch('https://xdunqjoddcoygamyuhbt.supabase.co/functions/v1/render-fixture-bootstrap',{method:'POST'})
 if(disabled.status!==410)fail('bootstrap endpoint disabled');ok('bootstrap endpoint returns 410')
-for(const {client} of Object.values(clients))await client.auth.signOut({scope:'local'})
+} catch (error) { failures.push(error) }
+finally {
+  const cleanup=await Promise.allSettled(Object.values(clients).map(async ({client})=>{
+    const session=await client.auth.getSession()
+    if(session.error) return 'session check'
+    if(!session.data.session) return null
+    const result=await client.auth.signOut({scope:'local'})
+    return result.error ? 'sign-out' : null
+  }))
+  for(const item of cleanup) {
+    if(item.status==='rejected' || item.value) failures.push(new TestFailure('fixture session cleanup failed'))
+  }
+}
+if(failures.length) {
+  const all=failures.flatMap(error => error instanceof AggregateError ? error.errors : [error])
+  for(const error of all) console.error('FAIL',error instanceof TestFailure ? error.message : 'test operation failed')
+  process.exitCode=1
+}
