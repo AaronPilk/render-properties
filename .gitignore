@@ -1,0 +1,21 @@
+# Raw handoff files may include customer data, credentials, and database dumps.
+/handoff/
+
+# Local assessment and business planning notes stay outside the public repository.
+/docs/
+/README.md
+
+# Local configuration and private keys.
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+
+# Local tooling.
+.DS_Store
+node_modules/
+.venv/
+__pycache__/
