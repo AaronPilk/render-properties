@@ -1,0 +1,43 @@
+.messages-view { color: #1b3048; }
+.messages-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+.messages-top h2 { font: 700 20px Manrope, system-ui; letter-spacing: -.03em; }
+.messages-top p, .messages-empty p, .messages-thread-title p { color: #536b7c; font-size: 13px; line-height: 1.5; margin-top: 6px; }
+.messages-refresh, .messages-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 13px; font-size: 13px; font-weight: 700; }
+.messages-refresh { background: #fff; border: 1px solid #cfdde7; color: #245d83; }
+.messages-button { background: #174d70; color: #fff; }
+.messages-refresh:disabled, .messages-button:disabled { opacity: .55; cursor: not-allowed; }
+.messages-layout, .messages-empty { background: #ffffffed; border: 1px solid #fff; border-radius: 22px; box-shadow: 0 10px 30px #173a5b10, inset 0 1px #fff; }
+.messages-layout { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); min-height: 420px; overflow: hidden; }
+.messages-conversations { padding: 12px; border-right: 1px solid #e7eef3; }
+.messages-conversations button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; text-align: left; border-radius: 13px; padding: 9px; background: transparent; color: #2e5269; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.messages-conversations button[aria-pressed='true'] { background: #e8f2f8; color: #154a6c; }
+.messages-person { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; background: #e3eef5; color: #32678a; }
+.messages-thread { min-width: 0; display: flex; flex-direction: column; padding: 20px; }
+.messages-thread-title h3 { font: 700 17px Manrope, system-ui; }
+.messages-thread-title { padding-bottom: 15px; border-bottom: 1px solid #e7eef3; }
+.messages-empty { text-align: center; padding: 48px 22px; }
+.messages-thread .messages-empty { border: 0; box-shadow: none; margin: auto; }
+.messages-empty svg { color: #5484a0; }
+.messages-empty h3 { margin: 12px 0 7px; font-size: 16px; }
+.messages-list { display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 0; padding: 20px 0; }
+.messages-list li:not(.messages-thread-status) { display: flex; }
+.messages-list li.own { justify-content: flex-end; }
+.messages-list li > div { max-width: min(85%, 520px); background: #eef4f8; border-radius: 16px 16px 16px 5px; padding: 11px 14px; }
+.messages-list li.own > div { background: #e5f0f8; border-radius: 16px 16px 5px 16px; }
+.messages-list span, .messages-list time { color: #526d7f; font-size: 11px; font-weight: 700; }
+.messages-list p { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55; margin: 6px 0; }
+.messages-thread-status { padding: 18px 0; color: #536b7c; font-size: 13px; }
+.messages-compose { display: grid; gap: 9px; margin-top: auto; padding-top: 16px; border-top: 1px solid #e7eef3; }
+.messages-compose label { color: #294b61; font-size: 13px; font-weight: 700; }
+.messages-compose textarea { width: 100%; border: 1px solid #c8d8e4; border-radius: 13px; padding: 12px; color: #1b3048; background: #fff; font: inherit; resize: vertical; }
+.messages-compose textarea:focus-visible { outline: 3px solid #ee9c43; outline-offset: 3px; }
+.messages-compose > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.messages-compose > div > span { font-size: 12px; color: #536b7c; }
+.messages-error { border-radius: 12px; padding: 12px; margin-top: 12px; color: #8d2424; background: #fff0ef; font-size: 13px; line-height: 1.5; }
+@media (hover: hover) { .messages-conversations button:hover { background: #edf5fa; } .messages-refresh:hover { background: #edf5fa; } }
+@media (max-width: 700px) {
+  .messages-layout { grid-template-columns: 1fr; }
+  .messages-conversations { display: flex; gap: 6px; overflow-x: auto; border-right: 0; border-bottom: 1px solid #e7eef3; }
+  .messages-conversations button { flex: 0 0 auto; width: auto; max-width: 220px; }
+  .messages-compose textarea { font-size: 16px; }
+}

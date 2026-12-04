@@ -29,10 +29,11 @@ test('homepage links to each of the six public paths', async () => {
   for (const slug of pages) assert.ok(html.includes(`href="/${slug}"`), `missing homepage link: ${slug}`)
 })
 
-test('consumer pages clearly state inquiry forms are not available in preview', async () => {
+test('consumer pages keep inquiry forms disabled before protected configuration', async () => {
   for (const slug of pages.slice(0, 3)) {
     const html = await readFile(new URL(`../public/marketing/${slug}.html`, import.meta.url), 'utf8')
     assert.match(html, /inquiry forms are not available/i)
-    assert.doesNotMatch(html, /<form\b/i)
+    assert.match(html, /<fieldset disabled>/)
+    assert.match(html, /name="consent" required/)
   }
 })

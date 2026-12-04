@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createAuthActions } from '../src/auth/actions.ts'
 import { recoveryAfterEvent } from '../src/auth/recovery.ts'
+import { initialAuthMode } from '../src/auth/route.ts'
 
 const mockClient = (overrides = {}) => ({ auth: {
   signInWithPassword: async () => ({ data: { session: { user: { id: 'test-user' } } }, error: null }),
@@ -11,6 +12,13 @@ const mockClient = (overrides = {}) => ({ auth: {
   signOut: async () => ({ error: null }),
   ...overrides,
 } })
+
+test('reset callback opens the recovery screen with or without a trailing slash', () => {
+  assert.equal(initialAuthMode('/app/auth/reset-password'), 'reset')
+  assert.equal(initialAuthMode('/app/auth/reset-password/'), 'reset')
+  assert.equal(initialAuthMode('/app/auth/confirm'), 'sign-in')
+  assert.equal(initialAuthMode('/app/auth/reset-password/other'), 'sign-in')
+})
 
 test('sign-in requires an actual session and masks provider errors', async () => {
   const noSession = createAuthActions(mockClient({ signInWithPassword: async () => ({ data: { session: null }, error: null }) }), 'https://preview.example', false)

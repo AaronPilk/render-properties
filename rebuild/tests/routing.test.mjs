@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import worker from '../worker/index.ts'
 
 // The stub models the behavior expected from the static asset binding; actual
@@ -26,6 +27,13 @@ test('public and workspace routes serve separate shells', async () => {
   assert.equal(app.headers.get('X-Robots-Tag'), 'noindex, nofollow')
 })
 
+test('bare workspace entry redirects into the installed app scope', async () => {
+  const response = await get('/app?from=welcome')
+  assert.equal(response.status, 308)
+  assert.equal(response.headers.get('Location'), '/app/?from=welcome')
+  assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+})
+
 test('missing public pages remain 404', async () => {
   assert.equal((await get('/missing-page')).status, 404)
 })
@@ -33,9 +41,39 @@ test('missing public pages remain 404', async () => {
 test('worker preview host sends noindex for public content', async () => {
   const preview = await get('/', 'render-properties-rebuild.aaron-9c3.workers.dev')
   assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex, nofollow')
-  assert.equal((await get('/')).headers.get('X-Robots-Tag'), null)
+  assert.equal((await get('/')).headers.get('X-Robots-Tag'), 'noindex, nofollow')
 })
 
 test('public pages resolve to their own HTML rather than the app', async () => {
   assert.equal(await (await get('/buy-property')).text(), 'buyer page')
+})
+
+test('public inquiry routes remain unavailable until trusted controls are configured', async () => {
+  assert.equal((await get('/api/inquiries/config')).status, 503)
+  const post = new Request('https://example.com/api/inquiries', { method: 'POST', body: 'not consumed' })
+  assert.equal((await worker.fetch(post, assetBinding())).status, 503)
+  assert.equal(post.bodyUsed, false)
+  assert.equal((await get('/api/inquiries')).status, 405)
+})
+
+test('worker applies canonical metadata and sitemap only for explicitly configured production', async () => {
+  const html = await readFile(new URL('../public/marketing/index.html', import.meta.url), 'utf8')
+  const env = {
+    SEO_ENVIRONMENT: 'production', SEO_INDEXING_ENABLED: 'true',
+    SEO_CANONICAL_ORIGIN: 'https://www.render.properties', SEO_INDEXABLE_PATHS: '/',
+    ASSETS: { async fetch(request) {
+      if (new URL(request.url).pathname !== '/marketing/') return new Response('missing', { status: 404 })
+      return new Response(request.method === 'HEAD' ? null : html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+    } },
+  }
+  const production = await worker.fetch(new Request('https://www.render.properties/?campaign=test'), env)
+  assert.equal(production.headers.get('X-Robots-Tag'), null)
+  assert.match(await production.text(), /rel="canonical" href="https:\/\/www\.render\.properties\/"/)
+  const head = await worker.fetch(new Request('https://www.render.properties/', { method: 'HEAD' }), env)
+  assert.equal(head.headers.get('X-Robots-Tag'), null)
+  assert.equal(await head.text(), '')
+  const sitemap = await worker.fetch(new Request('https://www.render.properties/sitemap.xml'), env)
+  assert.match(await sitemap.text(), /<loc>https:\/\/www\.render\.properties\/<\/loc>/)
+  const preview = await worker.fetch(new Request('https://preview.workers.dev/'), env)
+  assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex, nofollow')
 })

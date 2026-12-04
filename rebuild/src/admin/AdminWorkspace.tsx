@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react'
+import { ArrowLeft, Building2, CircleHelp, LogOut, RefreshCw, ShieldCheck, Users } from 'lucide-react'
+import { supabase } from '../auth/client'
+import { useAuth } from '../auth/useAuth'
+import { loadAdminDashboard, type AdminResult } from './data'
+import { AdminMfa } from './AdminMfa'
+import { RoleReview } from '../onboarding/RoleReview'
+import { LeadAccess } from './lead-access/LeadAccess'
+import { ProvisioningQueue } from '../provisioning/ProvisioningQueue'
+import { InquiryInbox } from './inquiries/InquiryInbox'
+import './admin.css'
+
+type State = { status: 'loading' } | { status: 'error' } | AdminResult
+function label(value: string) { return value.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase()) }
+function date(value: string) { const parsed = new Date(value); return Number.isNaN(parsed.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(parsed) }
+
+export function AdminWorkspace() {
+  const auth = useAuth()
+  const userId = auth.session?.user.id
+  const [attempt, setAttempt] = useState(0)
+  const [leadOptionsVersion, setLeadOptionsVersion] = useState(0)
+  const [state, setState] = useState<State>({ status: 'loading' })
+  const [signOutError, setSignOutError] = useState('')
+  useEffect(() => {
+    if (!supabase || !userId) return
+    let active = true
+    loadAdminDashboard(supabase, userId).then(
+      result => { if (active) setState(result) },
+      () => { if (active) setState({ status: 'error' }) },
+    )
+    return () => { active = false }
+  }, [userId, attempt])
+  if (auth.status !== 'signed-in') return null
+  const refresh = () => { setState({ status: 'loading' }); setAttempt(value => value + 1) }
+
+  return <div className="admin-shell">
+    <a className="skip-link" href="#admin-main">Skip to admin dashboard</a>
+    <header className="admin-header">
+      <a className="admin-brand" href="/app/"><img src="/render-logo.png" alt="Render workspace" /></a>
+      <span className="admin-header-label"><ShieldCheck size={16} /> Admin</span>
+      <a className="admin-back" href="/app/"><ArrowLeft size={16}/> <span>Workspace</span></a>
+      <button className="admin-signout" onClick={async () => { const result = await auth.signOut(); if (!result.ok) setSignOutError(result.message) }}><LogOut size={16}/> Sign out</button>
+    </header>
+    <main className="admin-main" id="admin-main" tabIndex={-1}>
+      <div className="admin-heading"><div><p>RENDER ADMIN</p><h1>Operations, in focus.</h1><span>A clear view of the activity in your new system.</span></div>
+        {state.status === 'ready' && <button className="admin-refresh" onClick={refresh}><RefreshCw size={16}/> Refresh</button>}
+      </div>
+      {signOutError && <p className="admin-error" role="alert">{signOutError}</p>}
+      {state.status === 'loading' && <div className="admin-card admin-state" role="status">Checking access and loading your dashboard…</div>}
+      {state.status === 'forbidden' && <div className="admin-card admin-state" role="alert"><ShieldCheck size={26}/><h2>Admin access required</h2><p>This account does not have access to the admin dashboard.</p><a href="/app/">Return to workspace</a></div>}
+      {state.status === 'mfa-required' && supabase && <AdminMfa client={supabase} onVerified={refresh} />}
+      {state.status === 'error' && <div className="admin-card admin-state" role="alert"><CircleHelp size={26}/><h2>Dashboard unavailable</h2><p>We couldn’t verify access or load the dashboard. Please try again.</p><button onClick={refresh}>Try again</button></div>}
+      {state.status === 'ready' && <>
+        <div className="admin-stats" aria-label="System totals">
+          <article className="admin-card"><span><Users size={18}/> Profiles</span><strong>{state.data.profiles.toLocaleString()}</strong><small>Profiles in the new system</small></article>
+          <article className="admin-card"><span><Building2 size={18}/> Leads</span><strong>{state.data.leads.toLocaleString()}</strong><small>All inquiry types</small></article>
+          <article className="admin-card"><span><Users size={18}/> Connections</span><strong>{state.data.matches.toLocaleString()}</strong><small>All match records</small></article>
+        </div>
+        <section className="admin-card admin-leads"><div className="admin-section-heading"><div><p>RECENT ACTIVITY</p><h2>Recent leads</h2></div><span>Latest 10</span></div>
+          {state.data.recentLeads.length ? <ul>{state.data.recentLeads.map(lead => <li key={lead.id}><div><strong>{label(lead.type)} inquiry</strong><small>{[lead.city, lead.state].filter(Boolean).join(', ') || 'Location not provided'} · {date(lead.createdAt)}</small></div><span>{label(lead.status)}</span></li>)}</ul> : <div className="admin-empty"><Building2 size={23}/><h3>No leads yet</h3><p>New inquiries will appear here once lead intake is connected.</p></div>}
+        </section>
+        <RoleReview client={supabase} />
+        <InquiryInbox client={supabase} onConverted={() => { setLeadOptionsVersion(value => value + 1); setAttempt(value => value + 1) }} />
+        {supabase && <LeadAccess key={leadOptionsVersion} client={supabase} />}
+        <ProvisioningQueue client={supabase} />
+        <p className="admin-note"><ShieldCheck size={16}/> Role reviews and lead access changes are audited. Territory assignment and billing are still being built.</p>
+      </>}
+    </main>
+  </div>
+}

@@ -1,0 +1,7 @@
+# Provisional matching flow
+
+Users with a server-assigned realtor or lender role can opt into a limited professional directory. Eligible users can request a connection with an opted-in member of the other role. The recipient can accept or decline a pending request; only one pending or accepted request exists for a pair. A declined request can be sent again. These are temporary product assumptions to review with Richard, including who can initiate, whether declined requests may be repeated, territory and subscription eligibility, and whether requests require moderation or notifications.
+
+The API derives the requester and acting user from the authenticated session. Private-schema functions check roles, participant identity, consent and the requested transition; the client does not authorize itself. No client may directly write the matches table. The directory exposes only opted-in display names, roles and identifiers; this is not a complete professional profile search.
+
+The local migration and synthetic PostgreSQL RLS tests do not establish production readiness. Before enabling this flow for real members, verify the migrations, Data API exposure, auth, security advisors, browser behavior and email or notification behavior against an isolated Supabase environment. Add pagination, abuse controls/rate limiting and a reviewed blocking/reporting or opt-out strategy before broad release. No notifications or lead sharing occur in this flow.

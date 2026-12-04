@@ -1,0 +1,13 @@
+# Admin dashboard foundation
+
+This is a read-only dashboard for the **new** database. It reports actual profile, lead and match record totals, plus the latest ten lead summaries. These totals are not active-user counts and do not include the historical site until data is migrated. User management, billing, lead assignment and messaging are not implemented here.
+
+## Integration
+
+Render `AdminWorkspace` only in the signed-in app route, keyed by the authenticated user ID so one user's state is not reused for another. A role-based link is presentation only: each database read independently requires an `admin` row in `user_roles` and an MFA-assured (`aal2`) session. The migration adds read policies for all rows of `profiles`, `leads`, and `matches` to such admins. This means admins can use the Data API to read those entire tables, not just the fields shown in the dashboard; it grants no administrative writes. Review the sensitivity of future columns and admin access before adding them to these tables.
+
+Admin roles must be granted by a trusted provisioning process. Never grant them from the browser or editable user metadata. The admin screen supports authenticator-app enrollment and code challenges, including previously verified and unfinished TOTP factors. Enrollment QR codes and keys remain in component memory and are not logged or put in URLs; setup secrets disappear when the setup screen is left. Existing verified non-TOTP methods are not supported by this screen. Pending setups are not removed automatically and may count against the provider's factor limit. Factor removal and a lost-device recovery process are not implemented. A verified multi-factor session must be established before the database will serve admin data. Role removal takes effect on the next query without waiting for JWT refresh. Set up audit logging, session expiration/revocation practices, scoped admin permissions and a robust support process before production use.
+
+## Verification and remaining work
+
+The SQL authorization tests use synthetic users and an isolated PostgreSQL database with Auth stubs. They cover AAL1 denial, AAL2 admin access, non-admin denial even with misleading editable metadata, role revocation, anonymous denial, and read-only behavior. Existing member RLS tests continue to pass. MFA helper tests use mocked responses, not actual authenticator accounts. The stubs do not verify Supabase Auth, PostgREST or security advisors; test real enrollment, challenge, wrong/expired codes, session changes and recovery against an isolated Supabase development environment before using real records. No migration has been applied to a hosted project as part of this work.

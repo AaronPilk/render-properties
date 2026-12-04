@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from './useAuth'
+import { initialAuthMode } from './route'
 import './auth.css'
 
 type Mode = 'sign-in' | 'sign-up' | 'forgot' | 'reset'
@@ -13,7 +14,7 @@ type Props = {
 export function AuthScreen({ onContinue, onBack }: Props) {
   const auth = useAuth()
   const [mode, setMode] = useState<Mode>(
-    window.location.pathname === '/app/auth/reset-password' ? 'reset' : 'sign-in',
+    initialAuthMode(window.location.pathname),
   )
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
