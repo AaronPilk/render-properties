@@ -1,0 +1,1 @@
+Before building or changing the UI, read DESIGN.md in the repository root. Preserve the separation between the public website and the member application, and keep the existing production site and customer data untouched during rebuild work.

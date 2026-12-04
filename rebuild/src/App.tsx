@@ -353,14 +353,13 @@ function App() {
                 <div className="panel messages-panel">
                   <div
                     className="tabs"
-                    role="tablist"
+                    role="group"
                     aria-label="Message folders"
                   >
                     {(["Inbox", "Archived"] as const).map((tab) => (
                       <button
                         key={tab}
-                        role="tab"
-                        aria-selected={messageTab === tab}
+                        aria-pressed={messageTab === tab}
                         onClick={() => setMessageTab(tab)}
                       >
                         {tab}

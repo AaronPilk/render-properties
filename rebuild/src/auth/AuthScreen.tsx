@@ -70,8 +70,13 @@ export function AuthScreen({ onContinue, onBack }: Props) {
       : mode === 'reset' ? 'Choose a new password' : 'Welcome back'
 
   return <main className="auth-screen">
+    <div className="auth-shell">
+    <header className="auth-topbar">
+      <p className="auth-brand"><span className="auth-brand-mark" aria-hidden="true">R</span><span>Render <span className="auth-brand-secondary">Properties</span></span></p>
+      {onBack && <button className="auth-back" type="button" onClick={onBack}>Back to Render</button>}
+    </header>
     <section className="auth-card" aria-labelledby="auth-title">
-      <p className="auth-brand">Render <span>Properties</span></p>
+      <p className="auth-eyebrow">RENDER WORKSPACE</p>
       <h1 id="auth-title" aria-live="polite">{title}</h1>
       {auth.status === 'loading' ? <p role="status">Checking your session…</p>
         : auth.status === 'unconfigured' ? <p role="status">Account access is not configured in this environment yet.</p>
@@ -112,7 +117,7 @@ export function AuthScreen({ onContinue, onBack }: Props) {
       {error && <p id="auth-error" className="auth-error" role="alert">{error}</p>}
       {message && <p className="auth-message" role="status">{message}</p>}
       {message && mode === 'reset' && <button className="auth-primary" type="button" onClick={onContinue}>Continue</button>}
-      {onBack && <button className="auth-back" type="button" onClick={onBack}>Back to Render</button>}
     </section>
+    </div>
   </main>
 }

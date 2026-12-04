@@ -615,7 +615,7 @@
   font-weight: 700;
   border-bottom: 2px solid transparent;
 }
-.tabs button[aria-selected="true"] {
+.tabs button[aria-pressed="true"] {
   color: #214e73;
   border-color: #e9a154;
 }
@@ -842,5 +842,188 @@
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* A distinct demo surface: depth and material are scoped to the preview. */
+.app-shell {
+  --demo-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  background:
+    radial-gradient(ellipse at 84% 0%, #e6f0f8 0, transparent 36%),
+    radial-gradient(ellipse at 43% 100%, #f5eadf 0, transparent 35%),
+    #f4f7fa;
+}
+.app-shell .sidebar {
+  inset: 16px auto 16px 16px;
+  width: 230px;
+  border-radius: 24px;
+  border: 1px solid #ffffff26;
+  background: linear-gradient(165deg, #173c60 0%, #102a47 77%);
+  box-shadow: 0 18px 45px #102c4929, inset 0 1px #ffffff1a;
+}
+.app-shell .content-shell {
+  margin-left: 262px;
+  width: calc(100% - 262px);
+}
+.app-shell .nav-item {
+  border-radius: 13px;
+}
+.app-shell .nav-item.active {
+  background: #ffffff1e;
+  box-shadow: inset 0 1px #ffffff1c;
+}
+.app-shell .sidebar-note {
+  border-radius: 17px;
+  background: #ffffff0d;
+  border-color: #ffffff1f;
+}
+.app-shell .topbar {
+  margin: 16px 24px 0 0;
+  height: 64px;
+  border-radius: 19px;
+  border: 1px solid #ffffffde;
+  background: #ffffffd9;
+  box-shadow: 0 8px 28px #2343610b, inset 0 1px #fff;
+  backdrop-filter: blur(16px);
+}
+.app-shell .role-select select {
+  min-height: 44px;
+  border-radius: 13px;
+  background: #f5f8fb;
+}
+.app-shell .preview-pill,
+.app-shell .soft-badge,
+.app-shell .status-label {
+  border-radius: 999px;
+}
+.app-shell .main {
+  padding-top: 20px;
+}
+.app-shell .preview-banner {
+  border-radius: 15px;
+  background: #edf5fc;
+  color: #3f5f78;
+}
+.app-shell .hero-card {
+  border-radius: 24px;
+  background: linear-gradient(120deg, #14395d 8%, #255e84 100%);
+  box-shadow: 0 20px 40px #1a4b7026, inset 0 1px #ffffff32;
+}
+.app-shell .hero-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 80% 12%, #98cedb2b, transparent 38%);
+}
+.app-shell .hero-button {
+  min-height: 44px;
+  border-radius: 13px;
+  box-shadow: 0 5px 16px #0a294530, inset 0 1px #fff;
+}
+.app-shell .feature-card,
+.app-shell .panel {
+  border-radius: 20px;
+  border-color: #ffffff;
+  background: #ffffffeb;
+  box-shadow: 0 8px 24px #193d5d0c, 0 2px 5px #193d5d08, inset 0 1px #fff;
+}
+.app-shell .help-panel {
+  background: #eaf3f8ed;
+}
+.app-shell .icon-tile,
+.app-shell .empty-icon {
+  border-radius: 14px;
+}
+.app-shell .search-box {
+  border-radius: 13px;
+  background: #f8fafc;
+}
+.app-shell .search-box:focus-within {
+  outline: 3px solid #ee9c43;
+  outline-offset: 2px;
+}
+.app-shell .tabs button {
+  min-height: 44px;
+}
+.app-shell .feature-card p,
+.app-shell .empty-inline p,
+.app-shell .help-panel p,
+.app-shell .empty-state p,
+.app-shell .profile-header p,
+.app-shell .greeting p,
+.app-shell .page-description {
+  color: #566e81;
+}
+.app-shell .feature-card,
+.app-shell .hero-button {
+  transition: transform 160ms var(--demo-ease), box-shadow 160ms var(--demo-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-shell .feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px #193d5d18, 0 3px 8px #193d5d0a;
+  }
+  .app-shell .feature-card:active:not(:focus-visible),
+  .app-shell .hero-button:active:not(:focus-visible) {
+    transform: scale(0.985);
+  }
+}
+@media (max-width: 760px) {
+  .app-shell .content-shell {
+    margin: 0;
+    width: 100%;
+  }
+  .app-shell .topbar {
+    margin: 10px 12px 0;
+    padding: 0 14px;
+    height: 62px;
+    border-radius: 17px;
+  }
+  .app-shell .mobile-brand {
+    border-radius: 10px;
+  }
+  .app-shell .main {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  .app-shell .mobile-nav {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    padding: 5px 6px;
+    border: 1px solid #ffffffed;
+    border-radius: 22px;
+    background: #ffffffed;
+    box-shadow: 0 12px 32px #173b5d27, inset 0 1px #fff;
+  }
+  .app-shell .mobile-nav button {
+    min-height: 51px;
+    border-radius: 15px;
+    color: #607788;
+  }
+  .app-shell .mobile-nav button.selected {
+    background: #e8f1f8;
+    color: #174a70;
+  }
+  .app-shell .search-box input {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell .topbar,
+  .app-shell .mobile-nav {
+    backdrop-filter: none;
+    background: #fff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .feature-card,
+  .app-shell .hero-button {
+    transition: none;
+  }
+  .app-shell .feature-card:hover,
+  .app-shell .feature-card:active,
+  .app-shell .hero-button:active {
+    transform: none;
   }
 }
