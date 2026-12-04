@@ -9,6 +9,7 @@ function assetBinding() {
     const path = new URL(request.url).pathname
     if (path === '/marketing/') return new Response('public page')
     if (path === '/') return new Response('workspace shell')
+    if (path === '/marketing/buy-property') return new Response('buyer page')
     if (path === '/marketing/site.css') return new Response('style')
     return new Response('not found', { status: 404 })
   } } }
@@ -33,4 +34,8 @@ test('worker preview host sends noindex for public content', async () => {
   const preview = await get('/', 'render-properties-rebuild.aaron-9c3.workers.dev')
   assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex, nofollow')
   assert.equal((await get('/')).headers.get('X-Robots-Tag'), null)
+})
+
+test('public pages resolve to their own HTML rather than the app', async () => {
+  assert.equal(await (await get('/buy-property')).text(), 'buyer page')
 })

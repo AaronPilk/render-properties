@@ -1,4 +1,9 @@
 /** Public pages and the member workspace share a deployment, not a UI shell. */
+const publicPages = new Set([
+  '/buy-property', '/sell-property', '/refinance-quote',
+  '/realtor-register', '/lender-register', '/vendor-register',
+])
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
@@ -6,6 +11,8 @@ export default {
     let assetUrl = url
     if (url.pathname === '/') {
       assetUrl = new URL('/marketing/', url)
+    } else if (publicPages.has(url.pathname)) {
+      assetUrl = new URL(`/marketing${url.pathname}`, url)
     } else if (isWorkspace) {
       assetUrl = new URL('/', url)
     }
