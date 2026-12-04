@@ -8,8 +8,58 @@ export type SeoConfig = {
 }
 
 const supportedOrigins = new Set(['https://www.render.properties', 'https://render.properties'])
-const publicPaths = new Set(['/', '/buy-property', '/sell-property', '/refinance-quote', '/realtor-register', '/lender-register', '/vendor-register'])
+// One allowlist is shared by the asset router and every SEO endpoint. Adding a
+// route here never makes it indexable: SEO_INDEXABLE_PATHS is a separate opt-in.
+export const publicPaths = new Set([
+  '/', '/buy-property', '/sell-property', '/refinance-quote',
+  '/realtor-register', '/lender-register', '/vendor-register',
+  '/for-loan-officers', '/for-real-estate-agents', '/how-it-works',
+  '/lead-management', '/professional-connections', '/territories', '/resources',
+  '/about', '/contact',
+  '/resources/lead-follow-up', '/resources/lender-agent-collaboration', '/resources/understanding-refinancing',
+])
+// Curated site imagery only; member uploads and arbitrary files remain noindex.
+const publicImages = new Set([
+  '/media/home-exterior.webp', '/media/home-exterior-1280.webp', '/media/home-exterior-640.webp',
+  '/media/house-detail.webp', '/media/house-detail-640.webp',
+  '/media/interior.webp', '/media/interior-640.webp',
+  '/media/neighborhood.webp', '/media/neighborhood-640.webp',
+  '/media/social-share.webp', '/media/render-mark.webp', '/media/render-mark-64.png',
+])
 const noindex = 'noindex, nofollow'
+
+function safeMediaPath(path: string): boolean {
+  return /^\/media\/[a-z0-9/._-]+$/i.test(path) && !path.split('/').some(part => part === '.' || part === '..')
+}
+
+/** Derive structured breadcrumbs only from the generator's visible navigation. */
+function breadcrumbs(html: string, currentPath: string, origin: string): object | null {
+  const nav = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/gi)].find(([, attributes]) =>
+    (attributes.match(/\bclass=["']([^"']+)["']/i)?.[1] ?? '').split(/\s+/).includes('breadcrumb'))?.[2]
+  if (!nav) return null
+  const elements = [...nav.matchAll(/<(a|span)\b([^>]*\bdata-seo-breadcrumb\b[^>]*)>([^<]*)<\/\1>/gi)]
+  if (elements.length < 2) return null
+  const items: object[] = []
+  for (const [index, element] of elements.entries()) {
+    const [, tag, attributes, rawName] = element
+    const isLast = index === elements.length - 1
+    const name = rawName.replace(/&amp;/gi, '&').replace(/&quot;/gi, '"').replace(/&#(?:39|x27);/gi, "'").replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').trim()
+    if (!name || name.length > 160) return null
+    const path = tag.toLowerCase() === 'a' ? attributes.match(/\bhref=["']([^"']+)["']/i)?.[1] : isLast && /\baria-current=["']page["']/i.test(attributes) ? currentPath : undefined
+    if (!path || !publicPaths.has(path) || (isLast && path !== currentPath) || (!isLast && tag.toLowerCase() !== 'a')) return null
+    items.push({ '@type': 'ListItem', position: index + 1, name, item: `${origin}${path}` })
+  }
+  return { '@type': 'BreadcrumbList', itemListElement: items }
+}
+
+/** Build absolute social-image URLs only from safe local media paths. */
+function absoluteSocialImages(html: string, origin: string): string {
+  return html.replace(/<meta\b[^>]*(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/gi, tag => {
+    const content = tag.match(/\bcontent=["']([^"']+)["']/i)?.[1]
+    if (!content || !safeMediaPath(content)) return tag
+    return tag.replace(content, `${origin}${content}`)
+  })
+}
 
 function settings(request: Request, config: SeoConfig): { origin: string; paths: string[] } | null {
   const origin = config.SEO_CANONICAL_ORIGIN
@@ -31,9 +81,9 @@ function plain(body: string, contentType: string, status = 200, indexable = fals
 }
 
 /** robots/sitemap endpoints; return null for other requests. */
-export async function seoResource(request: Request, config: SeoConfig, fetchPublicPage?: (path: string) => Promise<Response>): Promise<Response | null> {
+export async function seoResource(request: Request, config: SeoConfig, fetchPublicPage?: (path: string) => Promise<Response>, fetchMedia?: (path: string) => Promise<Response>): Promise<Response | null> {
   const url = new URL(request.url)
-  if (url.pathname !== '/robots.txt' && url.pathname !== '/sitemap.xml') return null
+  if (url.pathname !== '/robots.txt' && url.pathname !== '/sitemap.xml' && url.pathname !== '/llms.txt') return null
   if (request.method !== 'GET' && request.method !== 'HEAD') return plain('', 'text/plain; charset=utf-8', 405)
   const configured = settings(request, config)
   if (url.pathname === '/robots.txt') {
@@ -45,17 +95,48 @@ export async function seoResource(request: Request, config: SeoConfig, fetchPubl
   // A listed URL must actually serve a template that can pass the same
   // production metadata checks. Asset fetch failures abort instead of guessing.
   if (!fetchPublicPage) return plain('', 'text/plain; charset=utf-8', 503)
-  let verified: string[]
+  let verified: { path: string; title: string; description: string; lastmod: string | null; image: string | null }[]
+  const mediaChecks = new Map<string, Promise<boolean>>()
   try {
     const results = await Promise.all(configured.paths.map(async path => {
       const page = await fetchPublicPage(path)
       const processed = await applySeo(new Request(`${configured.origin}${path}`), config, page)
-      return processed.status === 200 && !processed.headers.has('X-Robots-Tag') ? path : null
+      if (processed.status !== 200 || processed.headers.has('X-Robots-Tag')) return null
+      const html = await processed.text()
+      // Dates are supplied by the content author, not the deployment clock.
+      const date = html.match(/<meta\s+name=["']render:last-modified["']\s+content=["'](\d{4}-\d{2}-\d{2})["']\s*\/?\s*>/i)?.[1]
+      const parsed = date ? new Date(`${date}T00:00:00Z`) : null
+      const lastmod = parsed && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : null
+      // Plain safe labels are derived from each approved page, never user input.
+      const title = (html.match(/<title\b[^>]*>([^<]*)<\/title>/i)?.[1] ?? path)
+        .replace(/&(?:amp|#38);/gi, '&').replace(/&(?:lt|gt|quot|#39);/gi, ' ')
+        .replace(/[[\]\r\n]/g, ' ').trim().slice(0, 160) || path
+      const description = (html.match(/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i)?.[1] ?? '')
+        .replace(/&(?:amp|#38);/gi, '&').replace(/&(?:lt|gt|quot|#39);/gi, ' ')
+        .replace(/[\r\n]/g, ' ').trim().slice(0, 320)
+      let image: string | null = null
+      if (url.pathname === '/sitemap.xml' && fetchMedia) {
+        // The generator marks the page's visible hero image with high priority.
+        const tag = html.match(/<img\b[^>]*\bfetchpriority=["']high["'][^>]*>/i)?.[0]
+        const src = tag?.match(/\bsrc=["']([^"']+)["']/i)?.[1]
+        const alt = tag?.match(/\balt=["']([^"']+)["']/i)?.[1]
+        if (src && alt?.trim() && safeMediaPath(src) && publicImages.has(src)) {
+          if (!mediaChecks.has(src)) mediaChecks.set(src, fetchMedia(src).then(asset => asset.status === 200 && /^image\/(?:png|jpeg|webp|avif)(?:\s*;|$)/i.test(asset.headers.get('Content-Type') ?? '')).catch(() => false))
+          if (await mediaChecks.get(src)) image = src
+        }
+      }
+      return { path, title, description, lastmod, image }
     }))
-    verified = results.filter((path): path is string => path !== null)
+    verified = results.filter((page): page is { path: string; title: string; description: string; lastmod: string | null; image: string | null } => page !== null)
   } catch { return plain('', 'text/plain; charset=utf-8', 503) }
-  const urls = verified.map(path => `  <url><loc>${configured.origin}${path}</loc></url>`).join('\n')
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`
+  if (url.pathname === '/llms.txt') {
+    const links = verified.map(({ path, title, description }) => `- [${title}](${configured.origin}${path})${description ? `: ${description}` : ''}`).join('\n')
+    const body = `# Render Properties\n\n## Public pages\n\n${links}\n`
+    return plain(request.method === 'HEAD' ? '' : body, 'text/plain; charset=utf-8', 200, true)
+  }
+  const urls = verified.map(({ path, lastmod, image }) => `  <url><loc>${configured.origin}${path}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}${image ? `<image:image><image:loc>${configured.origin}${image}</image:loc></image:image>` : ''}</url>`).join('\n')
+  const imageNamespace = verified.some(page => page.image) ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : ''
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${imageNamespace}>\n${urls}\n</urlset>\n`
   return plain(request.method === 'HEAD' ? '' : body, 'application/xml; charset=utf-8', 200, true)
 }
 
@@ -66,6 +147,12 @@ export async function applySeo(request: Request, config: SeoConfig, response: Re
   const headers = new Headers(response.headers)
   const configured = settings(request, config)
   const url = new URL(request.url)
+  // Keep sitemap imagery indexable on the opted-in canonical host, while every
+  // unreviewed asset and every preview remains noindex.
+  const imageCanPublish = configured && publicImages.has(url.pathname) && response.status === 200 &&
+    !response.headers.has('X-Robots-Tag') && /^image\/(?:png|jpeg|webp|avif)(?:\s*;|$)/i.test(headers.get('Content-Type') ?? '') &&
+    (request.method === 'GET' || request.method === 'HEAD')
+  if (imageCanPublish) return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
   const canPublish = configured && configured.paths.includes(url.pathname) && response.status === 200 &&
     !response.headers.has('X-Robots-Tag') && !headers.has('Content-Encoding') &&
     (headers.get('content-type') || '').toLowerCase().includes('text/html') && (request.method === 'GET' || request.method === 'HEAD')
@@ -93,8 +180,14 @@ export async function applySeo(request: Request, config: SeoConfig, response: Re
     return new Response(html, { status: response.status, statusText: response.statusText, headers })
   }
   const canonical = `${configured.origin}${url.pathname}`
-  const modified = html.replace(robotsTags[0], '<meta name="robots" content="index, follow">')
-    .replace(/<\/head\s*>/i, `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"></head>`)
+  const breadcrumb = breadcrumbs(html, url.pathname, configured.origin)
+  const structuredData = JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': `${configured.origin}/#organization`, name: 'Render Properties', url: `${configured.origin}/` },
+    { '@type': 'WebSite', '@id': `${configured.origin}/#website`, name: 'Render Properties', url: `${configured.origin}/`, publisher: { '@id': `${configured.origin}/#organization` } },
+    ...(breadcrumb ? [breadcrumb] : []),
+  ] }).replace(/</g, '\\u003c')
+  const modified = absoluteSocialImages(html, configured.origin).replace(robotsTags[0], '<meta name="robots" content="index, follow">')
+    .replace(/<\/head\s*>/i, `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}"><script type="application/ld+json">${structuredData}</script></head>`)
   headers.delete('X-Robots-Tag')
   headers.delete('Content-Length')
   headers.delete('ETag')

@@ -1,15 +1,10 @@
 import { inquiryConfig, submitInquiry } from './leads/intake.ts'
-import { applySeo, seoResource, type SeoConfig } from './seo.ts'
+import { applySeo, publicPaths, seoResource, type SeoConfig } from './seo.ts'
 import { intakeDependencies, secureResponse, type RuntimeSecrets } from './runtime.ts'
 import { stripeWebhook } from './billing/stripe-webhook.ts'
 import { billingRuntime, runIntegrationJobs } from './jobs.ts'
 
 /** Public pages and the member workspace share a deployment, not a UI shell. */
-const publicPages = new Set([
-  '/buy-property', '/sell-property', '/refinance-quote',
-  '/realtor-register', '/lender-register', '/vendor-register',
-])
-
 export default {
   async scheduled(_controller, env, ctx) {
     ctx.waitUntil(runIntegrationJobs(env).then(result => { console.log(JSON.stringify({ event: 'integration_jobs', ...result })) }))
@@ -33,20 +28,35 @@ export default {
       const assetPath = path === '/' ? '/marketing/' : `/marketing${path}`
       return env.ASSETS.fetch(new Request(new URL(assetPath, url), { method: 'GET' }))
     }
-    const seoResult = await seoResource(request, seo, fetchPublicPage)
+    const fetchMedia = (path: string) => env.ASSETS.fetch(new Request(new URL(path, url), { method: 'HEAD' }))
+    const seoResult = await seoResource(request, seo, fetchPublicPage, fetchMedia)
     if (seoResult) return finish(seoResult)
     const isWorkspace = url.pathname === '/app' || url.pathname.startsWith('/app/')
     let assetUrl = url
     if (url.pathname === '/') {
       assetUrl = new URL('/marketing/', url)
-    } else if (publicPages.has(url.pathname)) {
+    } else if (publicPaths.has(url.pathname)) {
       assetUrl = new URL(`/marketing${url.pathname}`, url)
     } else if (isWorkspace) {
       assetUrl = new URL('/', url)
     }
 
-    // Missing public assets return a real 404. Only the workspace uses the SPA shell.
-    const response = await applySeo(request, seo, await env.ASSETS.fetch(new Request(assetUrl, request)), fetchPublicPage)
+    // Missing public navigation gets a helpful page with a real 404. Missing
+    // scripts, images and API routes retain their original asset response.
+    let asset = await env.ASSETS.fetch(new Request(assetUrl, request))
+    const publicNavigation = !isWorkspace && (request.method === 'GET' || request.method === 'HEAD') &&
+      (request.headers.get('Accept') || '').toLowerCase().includes('text/html') &&
+      !/^\/(?:api|marketing|media)(?:\/|$)/.test(url.pathname) &&
+      !/\.(?!html?$)[a-z0-9]{1,8}$/i.test(url.pathname)
+    if (asset.status === 404 && publicNavigation) {
+      try {
+        const fallback = await env.ASSETS.fetch(new Request(new URL('/marketing/not-found', url), { method: request.method }))
+        if (fallback.status === 200 && (fallback.headers.get('Content-Type') || '').toLowerCase().includes('text/html')) {
+          asset = new Response(request.method === 'HEAD' ? null : fallback.body, { status: 404, statusText: 'Not Found', headers: fallback.headers })
+        }
+      } catch { /* Preserve the original 404 if the fallback is unavailable. */ }
+    }
+    const response = await applySeo(request, seo, asset, fetchPublicPage)
     return finish(response)
   },
 } satisfies ExportedHandler<Env>

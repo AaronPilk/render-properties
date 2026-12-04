@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run site:build && tsc -b && vite build",
     "lint": "oxlint",
     "preview": "npm run build && vite preview",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "site:build": "node scripts/build-marketing.mjs",
+    "pretest": "npm run site:build"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

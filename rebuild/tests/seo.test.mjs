@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { applySeo, seoResource } from '../worker/seo.ts'
+import { applySeo, publicPaths, seoResource } from '../worker/seo.ts'
+import { pages } from '../scripts/marketing-content.mjs'
 
 const liveOrigin = 'https://www.render.properties'
 const prod = { SEO_ENVIRONMENT: 'production', SEO_INDEXING_ENABLED: 'true', SEO_CANONICAL_ORIGIN: liveOrigin, SEO_INDEXABLE_PATHS: '/,/buy-property,/sell-property,/refinance-quote,/realtor-register,/lender-register,/vendor-register' }
@@ -9,6 +10,10 @@ const req = (url, init) => new Request(url, init)
 const html = body => new Response(body, { headers: { 'content-type': 'text/html; charset=utf-8' } })
 const template = '<html><head><title>Example</title><meta name="robots" content="noindex, nofollow"></head><body>Content</body></html>'
 
+test('marketing route registry matches the generator without exposing member paths', () => {
+  assert.deepEqual([...publicPaths].sort(), ['/', ...pages.map(page => page.path)].sort())
+  assert.ok([...publicPaths].every(path => !path.startsWith('/app') && !path.startsWith('/api')))
+})
 test('all preview and staging hosts stay noindex even with production configuration', async () => {
   for (const origin of ['https://render-properties-rebuild.aaron-9c3.workers.dev', 'https://staging.render.properties', 'https://other.example', 'http://www.render.properties']) {
     const request = req(`${origin}/`)
@@ -96,13 +101,106 @@ test('sitemap omits missing or unready templates and fails closed on asset error
   assert.equal((await seoResource(request, config)).status, 503)
   assert.equal((await seoResource(request, config, async () => { throw new Error('asset fetch failed') })).status, 503)
 })
-test('each current public template supports the strict production metadata transform', async () => {
-  const pages = [['/', 'index'], ['/buy-property', 'buy-property'], ['/sell-property', 'sell-property'], ['/refinance-quote', 'refinance-quote'], ['/realtor-register', 'realtor-register'], ['/lender-register', 'lender-register'], ['/vendor-register', 'vendor-register']]
-  for (const [path, file] of pages) {
+test('sitemap uses only valid author-supplied modification dates', async () => {
+  const config = { ...prod, SEO_INDEXABLE_PATHS: '/,/buy-property,/sell-property' }
+  const pages = {
+    '/': template.replace('</head>', '<meta name="render:last-modified" content="2026-11-03"></head>'),
+    '/buy-property': template.replace('</head>', '<meta name="render:last-modified" content="2026-02-30"></head>'),
+    '/sell-property': template,
+  }
+  const result = await (await seoResource(req(`${liveOrigin}/sitemap.xml`), config, async path => html(pages[path]))).text()
+  assert.equal((result.match(/<lastmod>/g) ?? []).length, 1)
+  assert.match(result, /<lastmod>2026-11-03<\/lastmod>/)
+})
+test('sitemap includes only visible, verified local hero images', async () => {
+  const config = { ...prod, SEO_INDEXABLE_PATHS: '/,/buy-property,/sell-property' }
+  const sources = {
+    '/': template.replace('Content', '<img src="/media/home-exterior.webp" alt="A home" fetchpriority="high">'),
+    '/buy-property': template.replace('Content', '<img src="/media/home-exterior.webp" alt="A home" fetchpriority="high">'),
+    '/sell-property': template.replace('Content', '<img src="/media/../private.webp" alt="Bad" fetchpriority="high">'),
+  }
+  const fetched = []
+  const fetchMedia = async path => { fetched.push(path); return new Response(null, { headers: { 'content-type': 'image/webp' } }) }
+  const sitemap = await (await seoResource(req(`${liveOrigin}/sitemap.xml`), config, async path => html(sources[path]), fetchMedia)).text()
+  assert.deepEqual(fetched, ['/media/home-exterior.webp'])
+  assert.equal((sitemap.match(/<image:loc>/g) ?? []).length, 2)
+  assert.ok(sitemap.includes(`<image:loc>${liveOrigin}/media/home-exterior.webp</image:loc>`))
+  assert.doesNotMatch(sitemap, /private\.webp/)
+  const missing = await (await seoResource(req(`${liveOrigin}/sitemap.xml`), config, async path => html(sources[path]), async () => new Response(null, { status: 404 }))).text()
+  assert.doesNotMatch(missing, /<image:loc>/)
+  assert.equal((missing.match(/<loc>/g) ?? []).length, 3)
+})
+test('only reviewed sitemap images are indexable on the configured production host', async () => {
+  const image = () => new Response('image', { headers: { 'content-type': 'image/webp' } })
+  assert.equal((await applySeo(req(`${liveOrigin}/media/home-exterior.webp`), prod, image())).headers.get('x-robots-tag'), null)
+  for (const path of ['/media/unknown.webp', '/media/private.webp']) {
+    assert.equal((await applySeo(req(`${liveOrigin}${path}`), prod, image())).headers.get('x-robots-tag'), 'noindex, nofollow')
+  }
+  for (const path of ['/media/home-exterior-640.webp', '/media/social-share.webp', '/media/render-mark-64.png']) {
+    const contentType = path.endsWith('.png') ? 'image/png' : 'image/webp'
+    const response = await applySeo(req(`${liveOrigin}${path}`), prod, new Response(null, { headers: { 'content-type': contentType } }))
+    assert.equal(response.headers.get('x-robots-tag'), null, path)
+  }
+  assert.equal((await applySeo(req('https://preview.workers.dev/media/home-exterior.webp'), prod, image())).headers.get('x-robots-tag'), 'noindex, nofollow')
+  assert.equal((await applySeo(req(`${liveOrigin}/media/home-exterior.webp`), prod, html(template))).headers.get('x-robots-tag'), 'noindex, nofollow')
+})
+test('llms guide contains only reviewed, indexable pages and is absent on preview', async () => {
+  const config = { ...prod, SEO_INDEXABLE_PATHS: '/,/buy-property' }
+  const guidePage = template.replace('</head>', '<meta name="description" content="A useful description"></head>')
+  const response = await seoResource(req(`${liveOrigin}/llms.txt`), config, async path => path === '/' ? html(guidePage) : html('<html><head></head></html>'))
+  const content = await response.text()
+  assert.match(content, /# Render Properties/)
+  assert.ok(content.includes(`[Example](${liveOrigin}/): A useful description`))
+  assert.doesNotMatch(content, /buy-property|\/app\/|workers\.dev/)
+  const preview = await seoResource(req('https://staging.render.properties/llms.txt'), config)
+  assert.equal(preview.status, 404)
+  assert.equal(preview.headers.get('x-robots-tag'), 'noindex, nofollow')
+  assert.equal((await seoResource(req(`${liveOrigin}/llms.txt`), config)).status, 503)
+})
+test('production structured data uses only the selected canonical origin', async () => {
+  const output = await (await applySeo(req(`${liveOrigin}/buy-property?test=1`), prod, html(template))).text()
+  const json = [...output.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].at(-1)?.[1]
+  const data = JSON.parse(json)
+  assert.equal(data['@context'], 'https://schema.org')
+  assert.deepEqual(data['@graph'].map(item => item['@type']), ['Organization', 'WebSite'])
+  assert.equal(data['@graph'][0].url, `${liveOrigin}/`)
+  assert.ok(!json.includes('test=1'))
+  const preview = await (await applySeo(req('https://staging.render.properties/'), prod, html(template))).text()
+  assert.doesNotMatch(preview, /"@type":"Organization"/)
+})
+test('visible breadcrumbs and safe social images use absolute verified production URLs', async () => {
+  const path = '/resources/lead-follow-up'
+  const config = { ...prod, SEO_INDEXABLE_PATHS: `/,/resources,${path}` }
+  const breadcrumb = '<nav class="breadcrumb wrap" aria-label="Breadcrumb"><a data-seo-breadcrumb href="/">Home</a><a data-seo-breadcrumb href="/resources">Resources</a><span data-seo-breadcrumb aria-current="page">Lead &amp; follow-up</span></nav>'
+  const source = template.replace('</head>', '<meta property="og:image" content="/media/share.jpg"><meta name="twitter:image" content="/media/share.jpg"></head>').replace('Content', breadcrumb)
+  const output = await (await applySeo(req(`${liveOrigin}${path}`), config, html(source))).text()
+  assert.ok(output.includes(`content="${liveOrigin}/media/share.jpg"`))
+  const json = [...output.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].at(-1)?.[1]
+  const data = JSON.parse(json)
+  const crumbs = data['@graph'].find(item => item['@type'] === 'BreadcrumbList').itemListElement
+  assert.deepEqual(crumbs.map(item => [item.name, item.item]), [['Home', `${liveOrigin}/`], ['Resources', `${liveOrigin}/resources`], ['Lead & follow-up', `${liveOrigin}${path}`]])
+  const unsafe = source.replace('href="/resources"', 'href="//evil.example"').replaceAll('/media/share.jpg', '/media/../secret.jpg')
+  const result = await (await applySeo(req(`${liveOrigin}${path}`), config, html(unsafe))).text()
+  assert.doesNotMatch(result, /"@type":"BreadcrumbList"/)
+  assert.doesNotMatch(result, /https:\/\/www\.render\.properties\/media\/\.\./)
+})
+test('each generated public template supports the production metadata transform', async () => {
+  const config = { ...prod, SEO_INDEXABLE_PATHS: [...publicPaths].join(',') }
+  for (const path of publicPaths) {
+    const file = path === '/' ? 'index' : path.slice(1)
     const source = await readFile(new URL(`../public/marketing/${file}.html`, import.meta.url), 'utf8')
-    const response = await applySeo(req(`${liveOrigin}${path}`), prod, html(source))
+    const preview = await applySeo(req(`https://preview.workers.dev${path}`), config, html(source))
+    assert.equal(preview.headers.get('x-robots-tag'), 'noindex, nofollow', path)
+    const previewHtml = await preview.text()
+    assert.doesNotMatch(previewHtml, /<link\b[^>]*rel=["']canonical["']/i, path)
+    assert.doesNotMatch(previewHtml, /<meta\b[^>]*property=["']og:url["']/i, path)
+    const response = await applySeo(req(`${liveOrigin}${path}`), config, html(source))
     assert.equal(response.headers.get('x-robots-tag'), null, path)
     const result = await response.text()
     assert.ok(result.includes(`<link rel="canonical" href="${liveOrigin}${path}">`), path)
+    assert.ok(result.includes(`property="og:image" content="${liveOrigin}/media/`), path)
+    const scripts = [...result.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(match => JSON.parse(match[1]))
+    const graph = scripts.find(script => script['@graph'])['@graph']
+    if (path !== '/') assert.ok(graph.some(item => item['@type'] === 'BreadcrumbList'), path)
   }
 })

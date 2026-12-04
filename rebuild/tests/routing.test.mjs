@@ -11,6 +11,8 @@ function assetBinding() {
     if (path === '/marketing/') return new Response('public page')
     if (path === '/') return new Response('workspace shell')
     if (path === '/marketing/buy-property') return new Response('buyer page')
+    if (path === '/marketing/resources/lead-follow-up') return new Response('resource page')
+    if (path === '/marketing/not-found') return new Response(request.method === 'HEAD' ? null : 'helpful missing page', { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
     if (path === '/marketing/site.css') return new Response('style')
     return new Response('not found', { status: 404 })
   } } }
@@ -38,14 +40,44 @@ test('missing public pages remain 404', async () => {
   assert.equal((await get('/missing-page')).status, 404)
 })
 
+test('missing public navigations receive a helpful noindex page without changing asset or API errors', async () => {
+  const request = path => new Request(`https://example.com${path}`, { headers: { Accept: 'text/html' } })
+  const missing = await worker.fetch(request('/missing-page?name=secret'), assetBinding())
+  assert.equal(missing.status, 404)
+  assert.equal(missing.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+  assert.equal(await missing.text(), 'helpful missing page')
+  const head = await worker.fetch(new Request('https://example.com/missing-page', { method: 'HEAD', headers: { Accept: 'text/html' } }), assetBinding())
+  assert.equal(head.status, 404)
+  assert.equal(await head.text(), '')
+  for (const path of ['/media/missing.webp', '/missing.js', '/api/missing']) {
+    const response = await worker.fetch(request(path), assetBinding())
+    assert.equal(response.status, 404)
+    assert.equal(await response.text(), 'not found')
+  }
+})
+
 test('worker preview host sends noindex for public content', async () => {
   const preview = await get('/', 'render-properties-rebuild.aaron-9c3.workers.dev')
   assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex, nofollow')
   assert.equal((await get('/')).headers.get('X-Robots-Tag'), 'noindex, nofollow')
 })
 
+test('internal marketing asset paths cannot become duplicate indexable pages', async () => {
+  const production = {
+    ...assetBinding(), SEO_ENVIRONMENT: 'production', SEO_INDEXING_ENABLED: 'true',
+    SEO_CANONICAL_ORIGIN: 'https://www.render.properties', SEO_INDEXABLE_PATHS: '/',
+  }
+  const direct = await worker.fetch(new Request('https://www.render.properties/marketing/'), production)
+  assert.equal(direct.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+  const preview = await get('/marketing/')
+  assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+})
+
 test('public pages resolve to their own HTML rather than the app', async () => {
   assert.equal(await (await get('/buy-property')).text(), 'buyer page')
+  const resource = await get('/resources/lead-follow-up')
+  assert.equal(await resource.text(), 'resource page')
+  assert.equal(resource.headers.get('X-Robots-Tag'), 'noindex, nofollow')
 })
 
 test('public inquiry routes remain unavailable until trusted controls are configured', async () => {

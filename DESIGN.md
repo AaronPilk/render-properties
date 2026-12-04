@@ -14,3 +14,11 @@ User direction, December 4, 2026: “for UIUX we dont use squres we use rounded 
 ## Design references
 
 When doing UI work, use the user-requested `emil-design-eng`, `ask-emil`, `apple-design`, and `apple-design:apple-design-hig` skills as appropriate. The web implementation should draw from their principles while remaining clear and usable across desktop, iOS, and Android.
+
+## Public website reference, December 4, 2026
+
+The owner selected RendProp (rendprop.com and local Rendprop AI design source) as the visual reference, not as a product/content reference. Use immersive property photography, floating glass navigation, large concise headings, soft rounded surfaces and confident spacing. Palette: deep blue #174B86 / #102F54, white, warm orange #F79432. Remove ornamental tiny arrows, dashes, starbursts and generic decorative glyphs. Functional disclosure controls and genuine workflow step numbering remain meaningful.
+
+Public website and signed-in workspace retain separate navigation and purposes. Do not copy RendProp's image-generation product, prices, testimonials or availability claims. The homepage workspace illustration is explicitly sample data, not a screenshot of real accounts. Property imagery is illustrative. See rebuild/design/ASSETS.md for asset sources.
+
+Render Properties' product copy describes implemented features without promising unconfigured automation, lead volume, territory rights, pricing, or native app availability. Preview indexing stays off. Rebuild scripts generate full public HTML independently of member React code.
