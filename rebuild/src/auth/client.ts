@@ -1,9 +1,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { previewConfig } from './preview-config'
+import { resolveAuthConfig } from './config'
 
 // These values are embedded into the public browser bundle at build time.
 // Authorization must be enforced by database policies and server-side checks.
-const url = import.meta.env.VITE_SUPABASE_URL?.trim()
-const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
+const { url, publishableKey } = resolveAuthConfig(typeof window === 'undefined' ? '' : window.location.hostname, {
+  url: import.meta.env.VITE_SUPABASE_URL || '',
+  publishableKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || '',
+}, previewConfig)
 
 function isSafeUrl(value: string): boolean {
   try {
