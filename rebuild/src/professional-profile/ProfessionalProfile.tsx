@@ -2,10 +2,11 @@ import { useEffect, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { emptyProfile, loadProfessionalProfile, normalizeProfile, saveProfessionalProfile } from './data'
 import type { ProfileFields } from './data'
+import { DirectorySettingsPanel } from '../directory/Directory'
 import './professional-profile.css'
 
 type State = 'loading' | 'ready' | 'error'
-export function ProfessionalProfile({ client, userId, onSaved }: { client: SupabaseClient; userId: string; onSaved?: () => void }) {
+export function ProfessionalProfile({ client, userId, roles = [], onSaved }: { client: SupabaseClient; userId: string; roles?: string[]; onSaved?: () => void }) {
   const [status, setStatus] = useState<State>('loading')
   const [fields, setFields] = useState<ProfileFields>({ ...emptyProfile })
   const [version, setVersion] = useState(0)
@@ -28,7 +29,7 @@ export function ProfessionalProfile({ client, userId, onSaved }: { client: Supab
     catch { setError('We couldn’t save your profile. Please try again.') }
     finally { setSaving(false) }
   }
-  return <section className="professional-profile" aria-labelledby="professional-profile-title">
+  return <><section className="professional-profile" aria-labelledby="professional-profile-title">
     <h2 id="professional-profile-title">Your professional profile</h2>
     <p>These details are optional. License identifiers are self-reported.</p>
     {status === 'loading' && <p role="status">Loading your profile…</p>}
@@ -47,8 +48,11 @@ export function ProfessionalProfile({ client, userId, onSaved }: { client: Supab
         <label>License identifier<input maxLength={100} value={fields.license_identifier} onChange={e => setField('license_identifier',e.target.value)}/></label>
       </div>
       <label>About<textarea rows={5} maxLength={5000} value={fields.bio} onChange={e => setField('bio',e.target.value)}/></label>
+      <label>Specialties<textarea rows={3} maxLength={1000} placeholder="Describe the areas you specialize in." value={fields.specialties} onChange={e => setField('specialties',e.target.value)}/></label>
+      <label>Services offered<textarea rows={3} maxLength={2000} placeholder="Describe the professional services you provide." value={fields.services_description} onChange={e => setField('services_description',e.target.value)}/></label>
+      <label>Service area<textarea rows={2} maxLength={500} placeholder="Cities, counties or regions you serve." value={fields.service_area} onChange={e => setField('service_area',e.target.value)}/></label>
       {error && <p role="alert" className="professional-profile-error">{error}</p>}{notice && <p role="status" className="professional-profile-notice">{notice}</p>}
       <button type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save profile'}</button>
     </form>}
-  </section>
+  </section><DirectorySettingsPanel client={client} userId={userId} roles={roles}/></>
 }

@@ -46,3 +46,5 @@ jobs:
         run: python3 supabase/tests/territory_concurrency.py
       - name: Synthetic migration utility
         run: python3 -m unittest discover -s tools/migration -p 'test_*.py'
+      - name: Nonpersonal ZIP reference parser
+        run: python3 -m unittest discover -s tools/reference -p 'test_*.py'

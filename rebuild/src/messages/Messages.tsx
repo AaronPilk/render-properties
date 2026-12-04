@@ -10,8 +10,10 @@ function when(value: string) { const date = new Date(value); return Number.isNaN
 
 export function Messages({ client, userId }: { client: SupabaseClient; userId: string }) {
   const [inbox, setInbox] = useState<InboxState>({ status: 'loading' })
-  const [thread, setThread] = useState<ThreadState>({ status: 'idle' })
-  const [selected, setSelected] = useState<string | null>(null)
+  const [thread, setThread] = useState<ThreadState>({ status: 'loading' })
+  // The server returns only this member's accepted connections; the query
+  // parameter is selected only after it appears in that authorized list.
+  const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(window.location.search).get('connection'))
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -27,14 +29,14 @@ export function Messages({ client, userId }: { client: SupabaseClient; userId: s
     return () => { current = false }
   }, [client, inboxVersion])
   useEffect(() => {
-    if (!selected) return
+    if (!selected || inbox.status !== 'ready' || !inbox.connections.some(connection => connection.id === selected)) return
     let current = true
     loadMessages(client, selected).then(
       messages => { if (current) setThread({ status: 'ready', messages }) },
       () => { if (current) setThread({ status: 'error' }) },
     )
     return () => { current = false }
-  }, [client, selected, threadVersion])
+  }, [client, selected, threadVersion, inbox])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
