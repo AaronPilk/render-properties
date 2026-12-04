@@ -1,32 +1,17 @@
-# React + TypeScript + Vite
+# Render Properties rebuild
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Separate development foundation for the public Render website and member workspace. This is an early preview; it is not a replacement for the existing service.
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Install dependencies with `npm ci`, run `npm run dev`, and use `npm run build`, `npm run lint`, and `npm test` for checks. The Cloudflare Worker serves the public homepage at `/`, the workspace preview at `/app/`, and sign-in at `/app/sign-in`. Public routes not yet implemented return 404. Production-like routing should be checked using the built Worker with Wrangler, since Vite's development server may handle asset routes differently.
 
-## React Compiler
+The public homepage is initial HTML rather than a JavaScript-rendered empty shell. It is marked `noindex` while under development. Worker preview hostnames and workspace routes also return an `X-Robots-Tag` noindex header. Indexing directives are not access controls. Before a future launch, review the `noindex` setting, canonicals, robots and sitemap, old-to-new URL redirects, and all page content. The current site is not ready to be indexed or used for lead intake.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Supabase configuration
 
-## Expanding the Oxlint configuration
+The sign-in foundation is unconfigured by default. Copy `.env.example` to `.env.local` and fill in the URL and **publishable** key for a separately designated development or staging project. Browser variables are public: never put a service-role/secret key, database password, provider credential, or real customer data in them. No live users, database tables or integrations are installed by this repository.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+The workspace is still a sample preview. A client-side session or role selector does not protect data. Before enabling real customer access, implement and test server-side authorization and row-level security; verify account recovery, email delivery, logging, and administrator MFA. See `src/auth/README.md`.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The existing production website, domain and customer data are not affected by local development.

@@ -1,0 +1,11 @@
+# Search engines should not index the public development preview.
+https://render-properties-rebuild.aaron-9c3.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+# Worker version previews are separate public URLs.
+https://:version.aaron-9c3.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+# Member experiences are not public landing pages, regardless of host.
+/app/*
+  X-Robots-Tag: noindex, nofollow
