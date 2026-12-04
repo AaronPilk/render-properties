@@ -1,5 +1,7 @@
 import { createLocation } from './locations.ts'
+import { boundedJson } from '../../billing/net.ts'
 import type { CreateLocationResult } from './locations.ts'
+import { supabaseServiceHeaders } from '../../supabase-headers.ts'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 export type ProvisioningStore = {
@@ -55,7 +57,7 @@ export function createProvisioningStore(config: { supabaseUrl: string; serviceSe
   if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co') || url.pathname !== '/' || url.search || url.hash || url.username || url.password || !config.serviceSecret.trim()) return undefined
   async function rpc(name: string, body: object): Promise<Response> {
     const response = await fetcher(new URL(`/rest/v1/rpc/${name}`, url), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: config.serviceSecret, Authorization: `Bearer ${config.serviceSecret}` },
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...supabaseServiceHeaders(config.serviceSecret) },
       body: JSON.stringify(body), signal: AbortSignal.timeout(5000), redirect: 'error',
     })
     if (!response.ok) throw new Error('Provisioning storage unavailable')
@@ -63,12 +65,12 @@ export function createProvisioningStore(config: { supabaseUrl: string; serviceSe
   }
   return {
     async claim(recordId) {
-      const result: unknown = await (await rpc('claim_highlevel_provisioning', { provisioning_id: recordId })).json()
+      const result: unknown = await boundedJson(await rpc('claim_highlevel_provisioning', { provisioning_id: recordId }), 16384)
       if (typeof result !== 'string' || !UUID.test(result)) throw new Error('Claim unavailable')
       return result
     },
     async targetForClaim(recordId, claimId) {
-      const result: unknown = await (await rpc('highlevel_claim_context', { provisioning_id: recordId, claim_id: claimId })).json()
+      const result: unknown = await boundedJson(await rpc('highlevel_claim_context', { provisioning_id: recordId, claim_id: claimId }), 16384)
       if (typeof result !== 'string' || !UUID.test(result)) throw new Error('Claim context unavailable')
       return result
     },

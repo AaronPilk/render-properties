@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, LayoutDashboard, LogOut, MessageCircle, ShieldCheck, UserRound, Users } from 'lucide-react'
+import { ArrowRight, Bell, LayoutDashboard, LogOut, MessageCircle, ShieldCheck, UserRound, Users } from 'lucide-react'
 import { supabase } from '../auth/client'
 import { useAuth } from '../auth/useAuth'
 import { loadWorkspace, type WorkspaceData } from './data'
@@ -8,6 +8,10 @@ import { RoleRequest } from '../onboarding/RoleRequest'
 import { Messages } from '../messages/Messages'
 import { ProfessionalProfile } from '../professional-profile/ProfessionalProfile'
 import { LeadDetails } from '../member-leads/LeadDetails'
+import { Notifications } from '../notifications/Notifications'
+import { AccountSecurity } from '../account-security/AccountSecurity'
+import { MemberBilling } from '../billing/BillingPanels'
+import { MemberTerritories } from '../territories/Territories'
 import { pathForSection, sectionForPath, type Section } from './navigation'
 import './workspace.css'
 
@@ -70,18 +74,19 @@ export function Workspace() {
       <div className="workspace-sidebar-foot"><ShieldCheck size={18}/><span>Connected workspace</span></div>
     </aside>
     <div className="workspace-content">
-      <header className="workspace-top"><a className="workspace-mobile-logo" href="/"><img src="/render-logo.png" alt="Render home" /></a><div className="workspace-breadcrumb">Workspace <span>/</span> <strong>{section}</strong></div><div className="workspace-top-actions">{data?.roles.includes('admin') && <a className="workspace-mobile-admin" href="/app/admin">Admin</a>}<button className="workspace-signout" onClick={async () => { const result = await auth.signOut(); if (!result.ok) setSignOutError(result.message) }}><LogOut size={16}/> Sign out</button></div></header>
+      <header className="workspace-top"><a className="workspace-mobile-logo" href="/"><img src="/render-logo.png" alt="Render home" /></a><div className="workspace-breadcrumb">Workspace <span>/</span> <strong>{section}</strong></div><div className="workspace-top-actions"><button className="workspace-signout" type="button" aria-label="Notifications" aria-current={section === 'Notifications' ? 'page' : undefined} onClick={() => go('Notifications')}><Bell size={18}/><span>Updates</span></button>{data?.roles.includes('admin') && <a className="workspace-mobile-admin" href="/app/admin">Admin</a>}<button className="workspace-signout" onClick={async () => { const result = await auth.signOut(); if (!result.ok) setSignOutError(result.message) }}><LogOut size={16}/> Sign out</button></div></header>
       <main id="workspace-main" className="workspace-main" tabIndex={-1}>
         {signOutError && <p className="workspace-error" role="alert">{signOutError}</p>}
         {state.status === 'loading' && <div className="workspace-loading" role="status">Loading your workspace…</div>}
         {state.status === 'error' && <div className="workspace-card workspace-empty" role="alert"><h1>We couldn’t load your workspace.</h1><p>Check your connection and try again. If this is a new environment, the database may not be configured yet.</p><button className="workspace-primary" onClick={() => { setState({ status: 'loading' }); setReload(n => n + 1) }}>Try again</button></div>}
         {data && <>
-          <div className="workspace-heading"><p className="workspace-eyebrow">RENDER WORKSPACE</p><h1>{section === 'Overview' ? `Good to see you, ${name}.` : section}</h1><p>{section === 'Overview' ? 'Your work and connections, together in one place.' : section === 'Leads' ? 'Opportunities shared with you.' : section === 'Connections' ? 'Your professional network.' : section === 'Messages' ? 'Your conversations in one place.' : 'Your professional details.'}</p></div>
+          <div className="workspace-heading"><p className="workspace-eyebrow">RENDER WORKSPACE</p><h1>{section === 'Overview' ? `Good to see you, ${name}.` : section}</h1><p>{section === 'Overview' ? 'Your work and connections, together in one place.' : section === 'Leads' ? 'Opportunities shared with you.' : section === 'Connections' ? 'Your professional network.' : section === 'Messages' ? 'Your conversations in one place.' : section === 'Notifications' ? 'Updates on your work and connections.' : 'Your professional details.'}</p></div>
           {section === 'Overview' && <><div className="workspace-welcome"><span>YOUR WORKSPACE</span><h2>Good work starts with<br/>good connections.</h2><p>Everything you need to keep your relationships and opportunities moving.</p><button onClick={() => go('Leads')}>View your leads <ArrowRight size={16}/></button></div><div className="workspace-cards"><button onClick={() => go('Leads')}><ShieldCheck/><strong>{data.leads.length}</strong><span>Visible leads</span></button><button onClick={() => go('Connections')}><Users/><strong>{data.matches.filter(match => match.status === 'accepted').length}</strong><span>Connections</span></button><button onClick={() => go('Profile')}><UserRound/><strong>Profile</strong><span>View your details</span></button></div><p className="workspace-disclaimer">Counts show up to 50 records visible to your account.</p></>}
           {section === 'Leads' && (selectedLead && supabase ? <LeadDetails client={supabase} leadId={selectedLead} onBack={() => { setSelectedLead(null); setReload(n => n + 1) }} /> : <div className="workspace-card"><h2>Your leads</h2>{data.leads.length ? <div className="workspace-list">{data.leads.map(lead => <article key={lead.id}><div><strong>{displayLabel(lead.lead_type)} inquiry</strong><p>{[lead.city, lead.state].filter(Boolean).join(', ') || 'Location not provided'}{safeDate(lead.created_at) && ` · ${safeDate(lead.created_at)}`}</p></div><span>{displayLabel(lead.status)} <button className="workspace-lead-open" type="button" onClick={() => setSelectedLead(lead.id)}>View details<span className="visually-hidden"> for {displayLabel(lead.lead_type)} inquiry</span></button></span></article>)}</div> : <div className="workspace-empty"><ShieldCheck size={26}/><h2>No leads shared with you yet</h2><p>When an opportunity is shared with you, it will appear here.</p></div>}</div>)}
           {section === 'Connections' && supabase && <Connections client={supabase} userId={userId!} roles={data.roles} />}
           {section === 'Messages' && supabase && <Messages client={supabase} userId={userId!} />}
-          {section === 'Profile' && supabase && <><ProfessionalProfile key={userId} client={supabase} userId={userId!} onSaved={() => setReload(n => n + 1)} /><RoleRequest client={supabase} /></>}
+          {section === 'Profile' && supabase && <><ProfessionalProfile key={userId} client={supabase} userId={userId!} onSaved={() => setReload(n => n + 1)} /><RoleRequest client={supabase} /><AccountSecurity client={supabase} mfaEnforced /><MemberBilling client={supabase} />{data.roles.includes('lender') && <MemberTerritories client={supabase} />}</>}
+          {section === 'Notifications' && supabase && <Notifications client={supabase} />}
         </>}
       </main>
       <nav className="workspace-mobile-nav" aria-label="Mobile workspace">{sections.map(({ label, icon: Icon }) => <button key={label} className={section === label ? 'current' : ''} aria-current={section === label ? 'page' : undefined} onClick={() => go(label)}><Icon size={19}/><span>{label}</span></button>)}</nav>

@@ -1,4 +1,5 @@
 import type { IntakeDependencies, IntakeRecord } from './intake.ts'
+import { supabaseServiceHeaders } from '../supabase-headers.ts'
 
 export type IntakeConfig = {
   origin: string
@@ -21,7 +22,7 @@ export function createIntakeDependencies(config: IntakeConfig, fetcher: typeof f
       const result = await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ secret: config.turnstileSecret, response: token, remoteip: ip }),
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(5000), redirect: 'error',
       })
       if (!result.ok) return false
       const value: unknown = await result.json()
@@ -29,9 +30,9 @@ export function createIntakeDependencies(config: IntakeConfig, fetcher: typeof f
     },
     save: async (entry: IntakeRecord) => {
       const result = await fetcher(new URL('/rest/v1/rpc/submit_consumer_inquiry', backend), {
-        method: 'POST', headers: { 'Content-Type': 'application/json', apikey: config.supabaseSecret, Authorization: `Bearer ${config.supabaseSecret}` },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...supabaseServiceHeaders(config.supabaseSecret) },
         body: JSON.stringify({ p_id: entry.id, p_kind: entry.kind, p_name: entry.contact.name, p_email: entry.contact.email, p_phone: entry.contact.phone ?? null, p_city: entry.location?.city ?? null, p_state: entry.location?.state ?? null, p_postal_code: entry.location?.postalCode ?? null, p_consent_version: entry.consentVersion }),
-        signal: AbortSignal.timeout(5000),
+        signal: AbortSignal.timeout(5000), redirect: 'error',
       })
       if (!result.ok) throw new Error('intake_storage_failed')
     },

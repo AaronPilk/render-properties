@@ -8,6 +8,11 @@ import { RoleReview } from '../onboarding/RoleReview'
 import { LeadAccess } from './lead-access/LeadAccess'
 import { ProvisioningQueue } from '../provisioning/ProvisioningQueue'
 import { InquiryInbox } from './inquiries/InquiryInbox'
+import { LeadAllocation } from './lead-allocation/LeadAllocation'
+import { ContactPermissions } from './contact-permissions/ContactPermissions'
+import { AdminBilling } from '../billing/BillingPanels'
+import { AdminStripeLink } from '../billing/AdminStripeLink'
+import { AdminTerritories } from '../territories/Territories'
 import './admin.css'
 
 type State = { status: 'loading' } | { status: 'error' } | AdminResult
@@ -62,8 +67,12 @@ export function AdminWorkspace() {
         <RoleReview client={supabase} />
         <InquiryInbox client={supabase} onConverted={() => { setLeadOptionsVersion(value => value + 1); setAttempt(value => value + 1) }} />
         {supabase && <LeadAccess key={leadOptionsVersion} client={supabase} />}
+        {supabase && <LeadAllocation key={`allocation-${leadOptionsVersion}`} client={supabase} />}
+        {supabase && <ContactPermissions key={`contacts-${leadOptionsVersion}`} client={supabase} />}
+        {supabase && <><AdminBilling client={supabase} /><AdminStripeLink client={supabase} /></>}
+        {supabase && <AdminTerritories client={supabase} />}
         <ProvisioningQueue client={supabase} />
-        <p className="admin-note"><ShieldCheck size={16}/> Role reviews and lead access changes are audited. Territory assignment and billing are still being built.</p>
+        <p className="admin-note"><ShieldCheck size={16}/> Role reviews, lead permissions and territory changes are audited. Billing status and territory grants are managed separately.</p>
       </>}
     </main>
   </div>

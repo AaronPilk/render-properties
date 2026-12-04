@@ -27,3 +27,11 @@ export const supabase: SupabaseClient | null =
   url && publishableKey?.startsWith('sb_publishable_') && isSafeUrl(url)
     ? createClient(url, publishableKey)
     : null
+
+// A temporary in-memory client verifies the current password without replacing
+// or downgrading the user's main session. It never stores the temporary session.
+export function createReauthenticationClient(): SupabaseClient | null {
+  return url && publishableKey?.startsWith('sb_publishable_') && isSafeUrl(url)
+    ? createClient(url, publishableKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
+    : null
+}

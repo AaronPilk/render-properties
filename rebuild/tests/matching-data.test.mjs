@@ -56,3 +56,16 @@ test('denied actions and invisible updates fail closed', async () => {
   const hidden = fixture({ updateResults: [{ data: null, error: null }], insertResults: [{ data: null, error: { code: '42501' } }] }).client
   await assert.rejects(setDiscoverable(hidden, 'user-a', true))
 })
+
+test('cancel and disconnect use server-scoped lifecycle actions', async () => {
+  const { endConnection } = await import('../src/matching/data.ts')
+  const {client,calls} = fixture()
+  await endConnection(client, 'match-id', 'cancel')
+  await endConnection(client, 'match-id', 'disconnect')
+  assert.deepEqual(calls, [
+    ['rpc', 'end_connection', { match_id:'match-id', action:'cancel' }],
+    ['rpc', 'end_connection', { match_id:'match-id', action:'disconnect' }],
+  ])
+  await assert.rejects(endConnection(client, '', 'cancel'))
+  await assert.rejects(endConnection(fixture({denied:true}).client, 'match-id', 'disconnect'))
+})

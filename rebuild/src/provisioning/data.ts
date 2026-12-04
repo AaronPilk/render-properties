@@ -14,3 +14,13 @@ export async function requestProvisioning(client: SupabaseClient, target: string
   const { data, error } = await client.rpc('request_highlevel_provisioning', { target })
   if (error || typeof data !== 'string') throw new Error('Provisioning request unavailable')
 }
+export async function markProvisioningUncertain(client: SupabaseClient, id: string): Promise<void> {
+  if (!validUUID(id)) throw new Error('Invalid provisioning record')
+  const { error } = await client.rpc('mark_highlevel_uncertain', { provisioning_id: id })
+  if (error) throw new Error('Unable to update provisioning record')
+}
+export async function resolveProvisioningUncertain(client: SupabaseClient, id: string, resolution: 'confirmed_created' | 'confirmed_absent', locationId: string | null): Promise<void> {
+  if (!validUUID(id) || !((resolution === 'confirmed_created' && typeof locationId === 'string' && /^[a-zA-Z0-9_-]{1,100}$/.test(locationId)) || (resolution === 'confirmed_absent' && locationId === null))) throw new Error('Invalid reconciliation')
+  const { error } = await client.rpc('resolve_highlevel_uncertain', { provisioning_id: id, resolution, location_id: locationId })
+  if (error) throw new Error('Unable to reconcile provisioning record')
+}

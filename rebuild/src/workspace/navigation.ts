@@ -1,5 +1,5 @@
 /** Member navigation uses stable URLs so back, forward and refresh agree. */
-export const workspaceSections = ['Overview', 'Leads', 'Connections', 'Messages', 'Profile'] as const
+export const workspaceSections = ['Overview', 'Leads', 'Connections', 'Messages', 'Profile', 'Notifications'] as const
 export type Section = typeof workspaceSections[number]
 
 const sectionPaths: Record<Section, string> = {
@@ -8,6 +8,7 @@ const sectionPaths: Record<Section, string> = {
   Connections: '/app/connections',
   Messages: '/app/messages',
   Profile: '/app/profile',
+  Notifications: '/app/notifications',
 }
 
 export function pathForSection(section: Section): string { return sectionPaths[section] }

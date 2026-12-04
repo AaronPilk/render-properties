@@ -1,17 +1,19 @@
 # Render Properties rebuild
 
-Separate development foundation for the public Render website and member workspace. This is an early preview; it is not a replacement for the existing service.
+Separate public website, authenticated member workspace, and MFA-protected administration built with React, TypeScript, Supabase and Cloudflare Workers. The development deployment uses synthetic accounts; legacy customer data has not been imported.
 
-## Local development
+- [Build status and remaining work](BUILD-STATUS.md)
+- [Server configuration and activation](SERVER-CONFIG.md)
+- [Hosted synthetic API tests](tools/HOSTED-SMOKE.md)
+- [Database authorization model](supabase/README.md)
+- [SEO configuration](worker/SEO.md)
 
-Install dependencies with `npm ci`, run `npm run dev`, and use `npm run build`, `npm run lint`, and `npm test` for checks. The Cloudflare Worker serves the public homepage at `/`, the workspace preview at `/app/`, and sign-in at `/app/sign-in`. Public routes not yet implemented return 404. Production-like routing should be checked using the built Worker with Wrangler, since Vite's development server may handle asset routes differently.
+## Development
 
-The public homepage is initial HTML rather than a JavaScript-rendered empty shell. It is marked `noindex` while under development. Worker preview hostnames and workspace routes also return an `X-Robots-Tag` noindex header. Indexing directives are not access controls. Before a future launch, review the `noindex` setting, canonicals, robots and sitemap, old-to-new URL redirects, and all page content. The current site is not ready to be indexed or used for lead intake.
+Run `npm ci`, then `npm run dev`. Check `npm test`, `npm run lint`, `npm run build`, and `sh tools/test-database.sh` before deploying. Database tests require local PostgreSQL tools and create a disposable, socket-only cluster. They do not connect to a remote database. Hosted smoke tests require separate explicit opt-in.
 
-## Supabase configuration
+`/` serves the public website; `/app/` serves the signed-in workspace; `/app/admin` requires a current database admin role and MFA. Missing public routes return 404. Public pages have server-delivered HTML and the preview remains noindex. Production SEO and redirect activation are explicit settings.
 
-The sign-in foundation is unconfigured by default. Copy `.env.example` to `.env.local` and fill in the URL and **publishable** key for a separately designated development or staging project. Browser variables are public: never put a service-role/secret key, database password, provider credential, or real customer data in them. No live users, database tables or integrations are installed by this repository.
+Copy `.env.example` to `.env.local` for local public Supabase configuration. Only the exact standalone preview host has a checked-in publishable configuration fallback. Server secrets belong in Cloudflare's secret manager, never in `VITE_` variables, source control, logs, or frontend packages.
 
-The workspace is still a sample preview. A client-side session or role selector does not protect data. Before enabling real customer access, implement and test server-side authorization and row-level security; verify account recovery, email delivery, logging, and administrator MFA. See `src/auth/README.md`.
-
-The existing production website, domain and customer data are not affected by local development.
+See BUILD-STATUS.md for implemented behavior and outstanding work. A passing build does not establish release readiness.

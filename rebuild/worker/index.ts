@@ -1,5 +1,8 @@
 import { inquiryConfig, submitInquiry } from './leads/intake.ts'
 import { applySeo, seoResource, type SeoConfig } from './seo.ts'
+import { intakeDependencies, secureResponse, type RuntimeSecrets } from './runtime.ts'
+import { stripeWebhook } from './billing/stripe-webhook.ts'
+import { billingRuntime, runIntegrationJobs } from './jobs.ts'
 
 /** Public pages and the member workspace share a deployment, not a UI shell. */
 const publicPages = new Set([
@@ -8,15 +11,22 @@ const publicPages = new Set([
 ])
 
 export default {
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(runIntegrationJobs(env).then(result => { console.log(JSON.stringify({ event: 'integration_jobs', ...result })) }))
+  },
   async fetch(request, env) {
     const url = new URL(request.url)
-    // The intake stays disabled until all trusted server-side controls are
-    // wired and tested in an isolated environment.
-    if (url.pathname === '/api/inquiries/config') return request.method === 'GET' ? inquiryConfig(undefined, undefined) : new Response(null, { status: 405 })
-    if (url.pathname === '/api/inquiries') return submitInquiry(request)
+    const config = env as Env & RuntimeSecrets
+    const finish = (response: Response) => secureResponse(response, request, env.SUPABASE_URL)
+    if (url.pathname === '/api/health') return finish(request.method === 'GET' || request.method === 'HEAD'
+      ? new Response(request.method === 'HEAD' ? null : JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } })
+      : new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } }))
+    if (url.pathname === '/api/inquiries/config') return finish(request.method === 'GET' ? inquiryConfig(intakeDependencies(config), config.TURNSTILE_SITE_KEY) : new Response(null, { status: 405, headers: { Allow: 'GET' } }))
+    if (url.pathname === '/api/inquiries') return finish(await submitInquiry(request, intakeDependencies(config)))
+    if (url.pathname === '/api/webhooks/stripe') return finish(await stripeWebhook(request, billingRuntime(config)?.webhook))
     // Keep the member entry point inside the installable app's /app/ scope.
     if (url.pathname === '/app' && (request.method === 'GET' || request.method === 'HEAD')) {
-      return new Response(null, { status: 308, headers: { Location: `/app/${url.search}`, 'X-Robots-Tag': 'noindex, nofollow' } })
+      return finish(new Response(null, { status: 308, headers: { Location: `/app/${url.search}`, 'X-Robots-Tag': 'noindex, nofollow' } }))
     }
     const seo = env as Env & SeoConfig
     const fetchPublicPage = (path: string) => {
@@ -24,7 +34,7 @@ export default {
       return env.ASSETS.fetch(new Request(new URL(assetPath, url), { method: 'GET' }))
     }
     const seoResult = await seoResource(request, seo, fetchPublicPage)
-    if (seoResult) return seoResult
+    if (seoResult) return finish(seoResult)
     const isWorkspace = url.pathname === '/app' || url.pathname.startsWith('/app/')
     let assetUrl = url
     if (url.pathname === '/') {
@@ -37,9 +47,6 @@ export default {
 
     // Missing public assets return a real 404. Only the workspace uses the SPA shell.
     const response = await applySeo(request, seo, await env.ASSETS.fetch(new Request(assetUrl, request)), fetchPublicPage)
-    const headers = new Headers(response.headers)
-    headers.set('X-Content-Type-Options', 'nosniff')
-    headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
-    return new Response(response.body, { status: response.status, statusText: response.statusText, headers })
+    return finish(response)
   },
 } satisfies ExportedHandler<Env>

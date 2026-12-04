@@ -91,3 +91,15 @@ test('lost claim response and lost completion response never cause a second crea
   assert.equal((await processProvisioning(id,config2)).status,'claim_unconfirmed')
   assert.equal(calls,1)
 })
+
+test('provisioning claim and context responses are bounded and retain timeouts', async () => {
+  const calls=[]
+  const store=createProvisioningStore({supabaseUrl:'https://synthetic.supabase.co',serviceSecret:'synthetic_service'},async (_url,options)=>{
+    calls.push(options)
+    return new Response(JSON.stringify('x'.repeat(16385)))
+  })
+  await assert.rejects(store.claim(id))
+  await assert.rejects(store.targetForClaim(id,claim))
+  assert.equal(calls.length,2)
+  assert.ok(calls.every(options=>options.signal instanceof AbortSignal))
+})

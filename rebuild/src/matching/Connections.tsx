@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { loadMatching, requestMatch, respondToMatch, setDiscoverable } from './data'
+import { endConnection, loadMatching, requestMatch, respondToMatch, setDiscoverable } from './data'
 import type { MatchingData } from './data'
 import './matching.css'
 
@@ -13,6 +13,7 @@ export function Connections({ client, userId, roles }: { client: SupabaseClient;
   const [actionError, setActionError] = useState('')
   const [notice, setNotice] = useState('')
   const [revision, setRevision] = useState(0)
+  const [disconnecting, setDisconnecting] = useState('')
 
   useEffect(() => {
     if (!eligible) return
@@ -52,11 +53,13 @@ export function Connections({ client, userId, roles }: { client: SupabaseClient;
     {notice && <p role="status" className="matching-notice">{notice}</p>}
     <h3>Your requests and connections</h3>
     {state.data.connections.length === 0 ? <p>No connection requests yet.</p> : <ul className="matching-list">{state.data.connections.map(connection => <li key={connection.id}>
-      <div><strong>{connection.counterpart_name}</strong><p>{connection.status === 'pending' ? connection.direction === 'received' ? 'Request received' : 'Request sent' : connection.status === 'accepted' ? 'Connected' : connection.status === 'declined' ? 'Declined' : 'Status unavailable'}</p></div>
+      <div><strong>{connection.counterpart_name}</strong><p>{connection.status === 'pending' ? connection.direction === 'received' ? 'Request received' : 'Request sent' : connection.status === 'accepted' ? 'Connected' : connection.status === 'declined' ? 'Declined' : connection.status === 'cancelled' ? 'Request cancelled' : connection.status === 'disconnected' ? 'Connection ended' : connection.status === 'inactive' ? 'Professional access unavailable' : 'Status unavailable'}</p></div>
       {connection.status === 'pending' && connection.direction === 'received' && <div className="matching-actions">
         <button type="button" className="matching-button" disabled={busy} onClick={() => runAction(() => respondToMatch(client, connection.id, 'accepted'), 'Connection accepted.')}>Accept</button>
         <button type="button" className="matching-secondary" disabled={busy} onClick={() => runAction(() => respondToMatch(client, connection.id, 'declined'), 'Request declined.')}>Decline</button>
       </div>}
+      {connection.status === 'pending' && connection.direction === 'sent' && <button type="button" className="matching-secondary" disabled={busy} onClick={() => runAction(() => endConnection(client, connection.id, 'cancel'), 'Request cancelled.')}>Cancel request</button>}
+      {connection.status === 'accepted' && (disconnecting === connection.id ? <div className="matching-confirm"><p>Ending this connection removes its lead assignments and access to its messages. Separate admin grants may remain.</p><div className="matching-actions"><button type="button" className="matching-secondary" disabled={busy} onClick={() => runAction(() => endConnection(client, connection.id, 'disconnect'), 'Connection ended.')}>End connection</button><button type="button" className="matching-secondary" disabled={busy} onClick={() => setDisconnecting('')}>Keep connection</button></div></div> : <button type="button" className="matching-secondary" disabled={busy} onClick={() => setDisconnecting(connection.id)}>Remove connection</button>)}
     </li>)}</ul>}
     <h3>Discover professionals</h3>
     {candidates.length === 0 ? <p>No available professionals found right now.</p> : <ul className="matching-list">{candidates.map(candidate => <li key={`${candidate.user_id}-${candidate.role}`}><div><strong>{candidate.display_name}</strong><p>{candidate.role === 'lender' ? 'Lender' : 'Realtor'}</p></div>

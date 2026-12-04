@@ -5,7 +5,7 @@ import { beginTotpEnrollment, listAdminFactors, verifyTotp, type MfaEnrollment, 
 
 type State = { status: 'loading' } | { status: 'choose'; factors: MfaFactors } | { status: 'setup'; enrollment: MfaEnrollment } | { status: 'error' }
 
-export function AdminMfa({ client, onVerified }: { client: SupabaseClient; onVerified: () => void }) {
+export function AdminMfa({ client, onVerified, member = false }: { client: SupabaseClient; onVerified: () => void; member?: boolean }) {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [selected, setSelected] = useState('')
   const [code, setCode] = useState('')
@@ -46,12 +46,12 @@ export function AdminMfa({ client, onVerified }: { client: SupabaseClient; onVer
   const otherOnly = state.status === 'choose' && state.factors.otherVerified && !state.factors.verified.length
 
   return <section className="admin-card admin-mfa" aria-labelledby="admin-mfa-title">
-    <ShieldCheck size={26}/><h2 id="admin-mfa-title">Secure your admin session</h2>
+    <ShieldCheck size={26}/><h2 id="admin-mfa-title">{member ? 'Set up your authenticator' : 'Secure your admin session'}</h2>
     {state.status === 'loading' && <p role="status">Checking your authenticator setup…</p>}
     {state.status === 'error' && <><p role="alert">We couldn’t check your authenticator setup.</p><button className="admin-mfa-button" onClick={retry}>Try again</button></>}
     {otherOnly && <p>Your account has another verified security method that this screen can’t verify yet. Use that method through a supported sign-in flow or contact your administrator.</p>}
     {state.status === 'choose' && !otherOnly && <>
-      {state.factors.verified.length > 0 ? <p>Enter a code from your authenticator app to continue.</p> : state.factors.pending.length > 0 ? <p>Use the authenticator setup you already started, or create a new setup if you no longer have it.</p> : <p>Add an authenticator app to protect your admin account.</p>}
+      {state.factors.verified.length > 0 ? <p>Enter a code from your authenticator app to continue.</p> : state.factors.pending.length > 0 ? <p>Use the authenticator setup you already started, or create a new setup if you no longer have it.</p> : <p>Add an authenticator app to protect your {member ? 'account' : 'admin account'}.</p>}
       {verifyingExisting && factors.length > 1 && <label>Authenticator<select value={selected} onChange={event => setSelected(event.target.value)}>{factors.map(factor => <option value={factor.id} key={factor.id}>{factor.label}</option>)}</select></label>}
       {verifyingExisting && <MfaCodeForm code={code} setCode={setCode} busy={busy} submit={submit} />}
       {state.factors.verified.length === 0 && <><button className="admin-mfa-button" type="button" disabled={busy} onClick={start}>{busy ? 'Starting…' : state.factors.pending.length ? 'Create a new setup' : 'Set up authenticator'}</button>{state.factors.pending.length > 0 && <p className="admin-mfa-hint">Starting a new setup doesn’t remove earlier unfinished setups.</p>}</>}

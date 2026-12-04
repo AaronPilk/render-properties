@@ -40,3 +40,8 @@ export async function respondToMatch(client: SupabaseClient, matchId: string, de
   const { error } = await client.rpc('respond_to_match', { match_id: matchId, decision })
   if (error) throw new Error('Unable to update this connection.')
 }
+export async function endConnection(client: SupabaseClient, matchId: string, action: 'cancel' | 'disconnect'): Promise<void> {
+  if (!matchId || !['cancel', 'disconnect'].includes(action)) throw new Error('Invalid connection action.')
+  const { error } = await client.rpc('end_connection', { match_id: matchId, action })
+  if (error) throw new Error('Unable to update this connection.')
+}

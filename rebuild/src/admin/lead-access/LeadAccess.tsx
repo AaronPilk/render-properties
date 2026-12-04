@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { changeLeadAccess, loadAccessOptions, loadLeadAccess } from './data'
 import type { AdminLead, AuditEntry, LeadGrant, Professional } from './data'
+import { ProfessionalSelect } from '../professional-search/ProfessionalSelect'
 import './lead-access.css'
 
 type Options = { status: 'loading' } | { status: 'error' } | { status: 'ready'; leads: AdminLead[]; professionals: Professional[] }
@@ -40,8 +41,6 @@ export function LeadAccess({ client }: { client: SupabaseClient }) {
     } catch { setError('We couldn’t change access. Check the selection and try again.') }
     finally { setBusy(false) }
   }
-  const available = options.status === 'ready' && detail.status === 'ready'
-    ? options.professionals.filter(p => !detail.grants.some(g => g.user_id === p.user_id)) : []
   return <section className="lead-access-panel" aria-labelledby="lead-access-title">
     <p className="lead-access-eyebrow">ADMINISTRATIVE ACCESS</p><h2 id="lead-access-title">Lead access</h2>
     <p>Grant or revoke access for an existing realtor or lender. Changes are recorded in the activity log.</p>
@@ -53,14 +52,14 @@ export function LeadAccess({ client }: { client: SupabaseClient }) {
           <option value="">Select a lead</option>{options.leads.map(lead => <option key={lead.id} value={lead.id}>{human(lead.lead_type)} · {[lead.city, lead.state].filter(Boolean).join(', ') || 'Location unavailable'} · {lead.id.slice(-6)}</option>)}
         </select>
       </label>}
-      <p className="lead-access-note">Lists show up to 100 recent leads and 100 professionals. Search and pagination are still being built.</p>
+      <p className="lead-access-note">The lead list shows up to 100 recent leads. Search professionals by name or email.</p>
       {leadId && detail.status === 'loading' && <p role="status">Loading current access…</p>}
       {leadId && detail.status === 'error' && <><p role="alert">We couldn’t load this lead’s access.</p><button type="button" onClick={() => { setDetail({ status: 'loading' }); setVersion(value => value + 1) }}>Try again</button></>}
       {leadId && detail.status === 'ready' && <>
         <h3>Current access</h3>
         {detail.grants.length === 0 ? <p>No professionals have access to this lead.</p> : <ul>{detail.grants.map(grant => <li key={grant.user_id}><span><strong>{grant.display_name}</strong><small>{grant.email ?? `Account ${grant.user_id.slice(-6)}`} · Granted {date(grant.granted_at)}</small></span><button type="button" className="lead-access-secondary" disabled={busy} onClick={() => change(grant.user_id, 'revoke')}>Revoke access</button></li>)}</ul>}
         <h3>Grant access</h3>
-        {available.length === 0 ? <p>No eligible professionals are available in the current list.</p> : <div className="lead-access-grant"><label>Professional<select disabled={busy} value={professionalId} onChange={event => setProfessionalId(event.target.value)}><option value="">Select a professional</option>{available.map(p => <option key={p.user_id} value={p.user_id}>{p.display_name} · {p.email ?? `Account ${p.user_id.slice(-6)}`} · {p.roles.map(human).join(', ')}</option>)}</select></label><button type="button" disabled={busy || !professionalId} onClick={() => change(professionalId, 'grant')}>{busy ? 'Saving…' : 'Grant access'}</button></div>}
+        <div className="lead-access-grant"><ProfessionalSelect client={client} value={professionalId} onChange={setProfessionalId} fallback={options.professionals} excludedIds={detail.grants.map(g=>g.user_id)} disabled={busy} /><button type="button" disabled={busy || !professionalId} onClick={() => change(professionalId, 'grant')}>{busy ? 'Saving…' : 'Grant access'}</button></div>
         <h3>Access activity</h3>
         {detail.audit.length === 0 ? <p>No access changes recorded yet.</p> : <ul>{detail.audit.map((item, index) => <li key={`${item.actor_id}-${item.professional_id}-${item.occurred_at}-${index}`}><span><strong>{item.professional_name} · {item.professional_id.slice(-6)}</strong><small>{item.action === 'granted' ? 'Access granted' : 'Access revoked'} by {item.actor_name} · {item.actor_id.slice(-6)} · {date(item.occurred_at)}</small></span></li>)}</ul>}
         <p className="lead-access-note">Current access and activity each show up to 100 records.</p>

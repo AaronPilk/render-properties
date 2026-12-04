@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadLeadContact, loadLeadDetails } from './data'
 import type { LeadContact, LeadDetails as LeadRecord } from './data'
+import { LeadWorkflow } from './LeadWorkflow'
 import './lead-details.css'
 
 type State = { leadId: string; status: 'loading' } | { leadId: string; status: 'unavailable' } | { leadId: string; status: 'error' } | { leadId: string; status: 'ready'; lead: LeadRecord }
@@ -31,6 +32,7 @@ export function LeadDetails({ client, leadId, onBack }: { client: SupabaseClient
       <p className="lead-details-summary">{label(current.lead.lead_type)} inquiry</p>
       <dl><div><dt>Status</dt><dd>{label(current.lead.status)}</dd></div><div><dt>City</dt><dd>{current.lead.city || 'Not provided'}</dd></div><div><dt>State</dt><dd>{current.lead.state || 'Not provided'}</dd></div><div><dt>ZIP code</dt><dd>{current.lead.postal_code || 'Not provided'}</dd></div><div><dt>Created</dt><dd>{formatDate(current.lead.created_at)}</dd></div><div><dt>Last updated</dt><dd>{formatDate(current.lead.updated_at)}</dd></div></dl>
       <ContactSection key={leadId} client={client} leadId={leadId} />
+      <LeadWorkflow key={leadId} client={client} leadId={leadId} onChanged={() => setRevision(value => value + 1)} />
     </>}
   </section>
 }

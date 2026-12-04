@@ -1,0 +1,9 @@
+# Server runtime values only. Copy to .dev.vars locally or store as Worker secrets.
+# Never prefix these secrets with VITE_ or commit .dev.vars.
+SUPABASE_SERVICE_SECRET=
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+STRIPE_SECRET_KEY=
+HIGHLEVEL_API_TOKEN=
+HIGHLEVEL_COMPANY_ID=

@@ -6,3 +6,4 @@
 .matching-actions{display:flex;gap:.5rem;flex-wrap:wrap}.matching-button,.matching-secondary{min-height:44px;padding:.65rem 1rem;border-radius:.75rem;font:inherit;font-weight:700;cursor:pointer}.matching-button{background:#164b87;color:white}.matching-secondary{background:#edf3f8;color:#173b5c}.matching-button:disabled,.matching-secondary:disabled{opacity:.6;cursor:wait}
 .matching-panel button:focus-visible,.matching-panel input:focus-visible{outline:3px solid #265f9c;outline-offset:3px}.matching-panel .matching-error{color:#8b1f1f}.matching-panel .matching-notice{color:#145731}
 @media(max-width:480px){.matching-setting{align-items:flex-start}.matching-list li{align-items:flex-start}.matching-list li>button{width:100%}}
+.matching-confirm{flex:1 1 100%;padding:.85rem 1rem;border-radius:.9rem;background:#fff5ed}.matching-confirm p{margin:0 0 .8rem;color:#6d4435}.matching-confirm .matching-actions{justify-content:flex-start}

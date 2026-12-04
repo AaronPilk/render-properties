@@ -13,9 +13,20 @@
 		"run_worker_first": true
 	},
 	"observability": {
-		"enabled": true
+		"enabled": true,
+		"traces": { "enabled": true }
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+	"vars": {
+		"APP_ORIGIN": "https://render-properties-rebuild.aaron-9c3.workers.dev",
+		"SUPABASE_URL": "https://xdunqjoddcoygamyuhbt.supabase.co",
+		"INQUIRY_INTAKE_ENABLED": "false",
+		"STRIPE_WEBHOOKS_ENABLED": "false",
+		"STRIPE_LIVEMODE": "false",
+		"HIGHLEVEL_ENABLED": "false"
+	},
+	"ratelimits": [{ "name": "INQUIRY_RATE_LIMIT", "namespace_id": "601204", "simple": { "limit": 5, "period": 60 } }],
+	"triggers": { "crons": ["*/5 * * * *"] }
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement

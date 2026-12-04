@@ -44,6 +44,7 @@ begin
   if not exists(select 1 from public.highlevel_provisioning where id=current_setting('test.highlevel_id')::uuid and state='reconciliation_required' and provider_location_id is null and attempt_count=1) then raise exception 'ambiguous state missing'; end if;
   if (select count(*) from public.highlevel_provisioning_audit where provisioning_id=current_setting('test.highlevel_id')::uuid) <> 3 then raise exception 'audit transition missing'; end if;
 end $$;
+update public.highlevel_provisioning set updated_at=now()-interval '11 minutes' where id=current_setting('test.highlevel_id')::uuid;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','92000000-0000-4000-8000-000000000001',true);
 select set_config('request.jwt.claims','{"aal":"aal2"}',true);

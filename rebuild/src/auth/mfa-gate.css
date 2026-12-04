@@ -1,0 +1,7 @@
+.mfa-gate { min-height: 100dvh; display: grid; place-items: center; padding: 24px; color: #1b3048; background: radial-gradient(ellipse at 18% 15%, #dcebf5 0, transparent 43%), radial-gradient(ellipse at 87% 87%, #f7e8d7 0, transparent 38%), #f3f6f9; }
+.mfa-gate-content { width: min(100%, 590px); }
+.mfa-gate-error { padding: 28px; }
+.mfa-gate-error p { color: #536b7c; }
+.mfa-gate-error button, .mfa-gate-signout { min-height: 44px; padding: 10px 16px; border: 1px solid #c8d8e4; border-radius: 13px; background: #fff; color: #245d83; font: inherit; font-weight: 700; cursor: pointer; }
+.mfa-gate-signout { margin-top: 16px; }
+.mfa-gate :is(button,input):focus-visible { outline: 3px solid #265f9c; outline-offset: 3px; }
