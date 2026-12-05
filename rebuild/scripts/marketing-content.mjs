@@ -371,7 +371,7 @@ export const pages = [
     description: 'How real estate agents get started with Render: create an account, confirm your email, complete your profile and request the agent role for review.',
     eyebrow: 'Agent onboarding', heading: 'Start building your professional presence.',
     intro: 'Create a Render account, complete your profile, and request the real estate professional role to begin using the member workspace.',
-    heroImage: '/media/open-house-sign.webp', imageAlt: 'A real estate agent placing an open house sign in a front lawn',
+    heroImage: '/media/open-house-sign.webp', imageAlt: 'A real estate agent holding keys outside a home',
     sections: [
       { heading: 'Getting started', sequence: true, items: [
         { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },

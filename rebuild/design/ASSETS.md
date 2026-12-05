@@ -43,7 +43,7 @@ Codex integration: `worker/seo.ts` `publicImages` now includes all 24 new round-
 
 ## Professional photography pass (replaces round-three candid styling)
 
-After review, Aaron asked for more professional imagery: polished, brightly lit, high-end brokerage quality, still with no repeated faces. Every round-three people photo was regenerated under the same 27 filenames, so page markup, focus points and the Worker allowlist are unchanged.
+After review, Aaron asked for more professional imagery: polished, brightly lit, high-end brokerage quality, still with no repeated faces. Every round-three people photo was regenerated under the same 27 filenames. The focus map and generated image positioning were updated for the new framing; the Worker allowlist is unchanged. The agent-onboarding image description now reflects the agent holding keys outside a home.
 
 - Higgsfield `soul_2` (2k), 2026-12-05. Eight samples were approved by Aaron before the full set was made. All people are synthetic, not customers, agents or lenders. No real people, brands or identifiable places.
 - Style: corporate lifestyle photography, 85mm look, soft window light, clean neutral grade, business attire, subjects not looking at the camera.
