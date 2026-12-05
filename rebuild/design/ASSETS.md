@@ -38,4 +38,4 @@ Generated with the Higgsfield connector (model `gpt_image_2_6`) on 2026-12-04 to
 
 - `public/media/social-share.webp`: 1200 × 630 crop of `connect-handshake` (round two; replaces the earlier `home-exterior` crop). No text or overlays.
 
-Release dependency: `worker/seo.ts` `publicImages` lists curated images for sitemap image indexing. The round-two images are served as static assets either way; adding them to that list (a protected file) is a Codex step if image indexing is wanted.
+Codex integration: `worker/seo.ts` `publicImages` now includes all 24 new round-two image/mark files; the replaced social-share image was already listed. This prepares verified hero imagery for the image sitemap after a separately approved production indexing opt-in. Preview images and pages remain noindex; no deployment or indexing settings were changed.

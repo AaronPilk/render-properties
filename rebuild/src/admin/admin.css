@@ -113,3 +113,6 @@
   .admin-header { border-radius: 14px; }
   .admin-group-title { font-size: 22px; }
 }
+@media (forced-colors: active) {
+  .admin-mfa input:focus-visible, .admin-mfa select:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+}

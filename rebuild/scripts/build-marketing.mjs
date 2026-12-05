@@ -1,10 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pages, stagedPages } from "./marketing-content.mjs";
+import { pages } from "./marketing-content.mjs";
 
-// Routed pages plus staged guides. Both are generated; see marketing-content.mjs.
-const allPages = [...pages, ...stagedPages];
+const allPages = pages;
 
 // These templates are complete HTML. Search engines and readers do not need
 // the member application's JavaScript to discover or read public content.
@@ -248,5 +247,5 @@ await writeFile(
   ),
 );
 console.log(
-  `Generated ${pages.length + 1} routed and ${stagedPages.length} staged public HTML pages and the 404 template.`,
+  `Generated ${pages.length + 1} routed public HTML pages and the 404 template.`,
 );

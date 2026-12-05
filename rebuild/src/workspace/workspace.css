@@ -207,3 +207,6 @@
 }
 @media (prefers-reduced-motion: reduce) { .workspace-loading::before { animation-duration: 1.6s; } }
 @media (prefers-contrast: more) { .workspace-eyebrow, .directory-distance { color: #8a4200; } }
+@media (forced-colors: active) {
+  .directory-search input:focus-visible, .directory-search select:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+}

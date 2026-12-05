@@ -2,12 +2,6 @@
 // owner review before publishing. The public site and member app are separate.
 import { guides } from './marketing-guides.mjs'
 
-// New guides are written and generated but not yet routed. The worker's
-// publicPaths allowlist (worker/seo.ts) must list a path before the page is
-// served; that file is outside the UI scope, so these stay staged until the
-// allowlist is updated, then move into `pages`.
-export const stagedPages = guides
-
 export const pages = [
   {
     path: '/for-loan-officers', title: 'Loan Officer Lead and Agent Network Workspace | Render',
@@ -441,4 +435,6 @@ export const pages = [
     related: [{ href: '/how-it-works', label: 'How Render works' }, { href: '/realtor-register', label: 'Agent getting started' }, { href: '/lender-register', label: 'Lender getting started' }],
     cta: { title: 'Create your Render account.', text: 'It takes a few minutes. Confirm your email, finish your profile, then request your role.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
+  // Serving these guides does not opt them into production indexing.
+  ...guides,
 ]

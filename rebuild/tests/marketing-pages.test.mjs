@@ -1,19 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { pages, stagedPages } from '../scripts/marketing-content.mjs'
+import { pages } from '../scripts/marketing-content.mjs'
 
 const expectedPaths = [
   '/for-loan-officers', '/for-real-estate-agents', '/how-it-works', '/lead-management', '/professional-connections', '/territories',
   '/resources', '/resources/lead-follow-up', '/resources/lender-agent-collaboration', '/resources/understanding-refinancing',
   '/about', '/contact', '/buy-property', '/sell-property', '/refinance-quote', '/realtor-register', '/lender-register', '/vendor-register',
+  '/resources/building-an-agent-referral-network', '/resources/responding-to-new-leads',
+  '/resources/evaluating-lead-programs', '/resources/writing-a-professional-profile',
+  '/resources/contact-consent-and-outreach', '/resources/working-with-service-professionals',
+  '/resources/mortgage-preapproval-basics', '/resources/preparing-to-buy-a-home',
+  '/resources/preparing-to-sell-a-home', '/resources/using-render-on-your-phone',
 ]
 const originalPaths = ['/buy-property', '/sell-property', '/refinance-quote', '/realtor-register', '/lender-register', '/vendor-register']
 const inquiryKinds = new Map([['/buy-property','buyer'],['/sell-property','seller'],['/refinance-quote','refinance']])
 const origin = 'https://preview.example'
-// Staged guides are generated and linked; routing them is a separate release step.
-const stagedPaths = stagedPages.map(page => page.path)
-const validPaths = new Set(['/', ...expectedPaths, ...stagedPaths])
+const validPaths = new Set(['/', ...expectedPaths])
 const htmlPath = path => new URL(`../public/marketing/${path === '/' ? 'index' : path.slice(1)}.html`, import.meta.url)
 const htmlFor = path => readFile(htmlPath(path), 'utf8')
 const entities = { amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ' }
@@ -46,7 +49,7 @@ test('manifest includes all expected distinct public pages', () => {
 
 test('every generated page has distinct complete metadata and declares the preview noindex', async () => {
   const titles = new Set(), descriptions = new Set(), headings = new Set()
-  for (const path of ['/', ...expectedPaths, ...stagedPaths]) {
+  for (const path of ['/', ...expectedPaths]) {
     const html = await htmlFor(path)
     const title = oneMatch(html, /<title\b[^>]*>([\s\S]*?)<\/title>/gi, `${path} title`)
     const description = oneMatch(html, /<meta\s+name="description"\s+content="([^"]+)"\s*\/?\s*>/gi, `${path} description`)
@@ -63,7 +66,7 @@ test('every generated page has distinct complete metadata and declares the previ
 })
 
 test('visible questions and answers match each page FAQ structured data', async () => {
-  for (const page of [...pages, ...stagedPages]) {
+  for (const page of pages) {
     const html = await htmlFor(page.path)
     const visible = [...html.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([^<]*)<\/summary>\s*<p\b[^>]*>([^<]*)<\/p>\s*<\/details>/gi)].map(match => ({question:text(match[1]),answer:text(match[2])}))
     assert.deepEqual(visible, page.faqs, `${page.path} visible FAQ differs from its content`)
@@ -81,7 +84,7 @@ test('homepage keeps links to the original public pages', async () => {
 })
 
 test('public page links target known pages, the workspace, or a valid local anchor', async () => {
-  for (const path of ['/', ...expectedPaths, ...stagedPaths]) {
+  for (const path of ['/', ...expectedPaths]) {
     const html = await htmlFor(path)
     for (const match of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
       const href = decode(match[1])
