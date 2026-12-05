@@ -17,6 +17,11 @@ export const publicPaths = new Set([
   '/lead-management', '/professional-connections', '/territories', '/resources',
   '/about', '/contact',
   '/resources/lead-follow-up', '/resources/lender-agent-collaboration', '/resources/understanding-refinancing',
+  '/resources/building-an-agent-referral-network', '/resources/responding-to-new-leads',
+  '/resources/evaluating-lead-programs', '/resources/writing-a-professional-profile',
+  '/resources/contact-consent-and-outreach', '/resources/working-with-service-professionals',
+  '/resources/mortgage-preapproval-basics', '/resources/preparing-to-buy-a-home',
+  '/resources/preparing-to-sell-a-home', '/resources/using-render-on-your-phone',
 ])
 // Curated site imagery only; member uploads and arbitrary files remain noindex.
 const publicImages = new Set([
@@ -25,6 +30,17 @@ const publicImages = new Set([
   '/media/interior.webp', '/media/interior-640.webp',
   '/media/neighborhood.webp', '/media/neighborhood-640.webp',
   '/media/social-share.webp', '/media/render-mark.webp', '/media/render-mark-64.png',
+  '/media/connect-handshake.webp', '/media/connect-handshake-1280.webp', '/media/connect-handshake-640.webp',
+  '/media/city-aerial.webp', '/media/city-aerial-1280.webp', '/media/city-aerial-640.webp',
+  '/media/agent-phone.webp', '/media/agent-phone-640.webp',
+  '/media/partners-review.webp', '/media/partners-review-640.webp',
+  '/media/loan-officer-desk.webp', '/media/loan-officer-desk-640.webp',
+  '/media/phone-map.webp', '/media/phone-map-640.webp',
+  '/media/partners-walking.webp', '/media/partners-walking-640.webp',
+  '/media/homeowners-consult.webp', '/media/homeowners-consult-640.webp',
+  '/media/team-meeting.webp', '/media/team-meeting-640.webp',
+  '/media/workspace-desk.webp', '/media/workspace-desk-640.webp',
+  '/media/render-mark-color.webp', '/media/render-mark-light.webp',
 ])
 const noindex = 'noindex, nofollow'
 

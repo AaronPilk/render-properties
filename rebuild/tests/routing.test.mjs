@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import worker from '../worker/index.ts'
+import { guides } from '../scripts/marketing-guides.mjs'
 
 // The stub models the behavior expected from the static asset binding; actual
 // Worker integration is checked separately with a local Wrangler server.
@@ -78,6 +79,31 @@ test('public pages resolve to their own HTML rather than the app', async () => {
   const resource = await get('/resources/lead-follow-up')
   assert.equal(await resource.text(), 'resource page')
   assert.equal(resource.headers.get('X-Robots-Tag'), 'noindex, nofollow')
+})
+
+test('new resource guides serve their own HTML for GET and HEAD without opting into indexing', async () => {
+  const env = {
+    SEO_ENVIRONMENT: 'production', SEO_INDEXING_ENABLED: 'true',
+    SEO_CANONICAL_ORIGIN: 'https://www.render.properties', SEO_INDEXABLE_PATHS: '/',
+    ASSETS: { async fetch(request) {
+      const path = new URL(request.url).pathname
+      const guide = guides.find(page => `/marketing${page.path}` === path)
+      if (!guide) return new Response('missing', { status: 404 })
+      const source = await readFile(new URL(`../public/marketing${guide.path}.html`, import.meta.url), 'utf8')
+      return new Response(request.method === 'HEAD' ? null : source, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+    } },
+  }
+  for (const guide of guides) {
+    const source = await readFile(new URL(`../public/marketing${guide.path}.html`, import.meta.url), 'utf8')
+    for (const origin of ['https://preview.workers.dev', 'https://www.render.properties']) {
+      for (const method of ['GET', 'HEAD']) {
+        const response = await worker.fetch(new Request(`${origin}${guide.path}`, { method }), env)
+        assert.equal(response.status, 200, `${method} ${guide.path}`)
+        assert.equal(response.headers.get('X-Robots-Tag'), 'noindex, nofollow', guide.path)
+        assert.equal(await response.text(), method === 'HEAD' ? '' : source, guide.path)
+      }
+    }
+  }
 })
 
 test('public inquiry routes remain unavailable until trusted controls are configured', async () => {

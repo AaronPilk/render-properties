@@ -2,5 +2,5 @@
 .professional-select label { color:#294b61; font-size:13px; font-weight:700; }
 .professional-select input,.professional-select select { width:100%; min-height:46px; padding:10px 13px; border:1px solid #c8d8e4; border-radius:12px; background:#fff; color:#1b3048; font:inherit; font-size:16px; }
 .professional-select p { margin:0; color:#536b7c; font-size:13px; line-height:1.45; }
-.professional-select :is(input,select):focus-visible { outline:3px solid #265f9c; outline-offset:3px; }
+.professional-select :is(input,select):focus-visible { outline:3px solid #174b86; outline-offset:3px; }
 @media (forced-colors:active) { .professional-select input,.professional-select select { border:1px solid CanvasText; } }

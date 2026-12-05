@@ -156,7 +156,7 @@
   font-size: 11px;
   color: #698078;
   background: #edf6f1;
-  border-radius: 20px;
+  border-radius: 12px;
   padding: 7px 10px;
   font-weight: 700;
 }
@@ -243,9 +243,7 @@
 }
 .greeting h1,
 .inner-page h1 {
-  font:
-    800 clamp(30px, 3vw, 39px)/1.15 Manrope,
-    system-ui;
+  font: 700 clamp(30px, 3vw, 39px)/1.15 var(--font-display);
   letter-spacing: -0.04em;
   margin-top: 12px;
   color: #172c44;
@@ -296,9 +294,7 @@
   background: #efaa5d;
 }
 .hero-copy h2 {
-  font:
-    700 clamp(24px, 2.5vw, 32px)/1.19 Manrope,
-    system-ui;
+  font: 700 clamp(24px, 2.5vw, 32px)/1.19 var(--font-display);
   letter-spacing: -0.035em;
   margin: 14px 0 10px;
 }
@@ -386,9 +382,7 @@
 }
 .section-heading h2,
 .panel-title h2 {
-  font:
-    700 19px Manrope,
-    system-ui;
+  font: 700 19px var(--font-display);
   letter-spacing: -0.03em;
   margin-top: 7px;
 }
@@ -487,7 +481,7 @@
   font-weight: 700;
   color: #739181;
   background: #eff7f2;
-  border-radius: 20px;
+  border-radius: 12px;
   padding: 7px 10px;
 }
 .empty-inline {
@@ -581,14 +575,12 @@
   place-items: center;
   width: 54px;
   height: 54px;
-  border-radius: 16px;
+  border-radius: 12px;
   background: #eef5fb;
   color: #5b88aa;
 }
 .empty-state h3 {
-  font:
-    700 17px Manrope,
-    system-ui;
+  font: 700 17px var(--font-display);
   margin-top: 17px;
 }
 .empty-state p {
@@ -634,9 +626,7 @@
   color: #7394ad;
 }
 .profile-header h2 {
-  font:
-    700 18px Manrope,
-    system-ui;
+  font: 700 18px var(--font-display);
   margin: 7px 0;
 }
 .profile-header p {
@@ -856,7 +846,7 @@
 .app-shell .sidebar {
   inset: 16px auto 16px 16px;
   width: 230px;
-  border-radius: 24px;
+  border-radius: 14px;
   border: 1px solid #ffffff26;
   background: linear-gradient(165deg, #173c60 0%, #102a47 77%);
   box-shadow: 0 18px 45px #102c4929, inset 0 1px #ffffff1a;
@@ -873,14 +863,14 @@
   box-shadow: inset 0 1px #ffffff1c;
 }
 .app-shell .sidebar-note {
-  border-radius: 17px;
+  border-radius: 12px;
   background: #ffffff0d;
   border-color: #ffffff1f;
 }
 .app-shell .topbar {
   margin: 16px 24px 0 0;
   height: 64px;
-  border-radius: 19px;
+  border-radius: 12px;
   border: 1px solid #ffffffde;
   background: #ffffffd9;
   box-shadow: 0 8px 28px #2343610b, inset 0 1px #fff;
@@ -905,7 +895,7 @@
   color: #3f5f78;
 }
 .app-shell .hero-card {
-  border-radius: 24px;
+  border-radius: 14px;
   background: linear-gradient(120deg, #14395d 8%, #255e84 100%);
   box-shadow: 0 20px 40px #1a4b7026, inset 0 1px #ffffff32;
 }
@@ -923,7 +913,7 @@
 }
 .app-shell .feature-card,
 .app-shell .panel {
-  border-radius: 20px;
+  border-radius: 12px;
   border-color: #ffffff;
   background: #ffffffeb;
   box-shadow: 0 8px 24px #193d5d0c, 0 2px 5px #193d5d08, inset 0 1px #fff;
@@ -940,7 +930,7 @@
   background: #f8fafc;
 }
 .app-shell .search-box:focus-within {
-  outline: 3px solid #ee9c43;
+  outline: 3px solid #f79432;
   outline-offset: 2px;
 }
 .app-shell .tabs button {
@@ -978,7 +968,7 @@
     margin: 10px 12px 0;
     padding: 0 14px;
     height: 62px;
-    border-radius: 17px;
+    border-radius: 12px;
   }
   .app-shell .mobile-brand {
     border-radius: 10px;
@@ -992,7 +982,7 @@
     right: 12px;
     padding: 5px 6px;
     border: 1px solid #ffffffed;
-    border-radius: 22px;
+    border-radius: 14px;
     background: #ffffffed;
     box-shadow: 0 12px 32px #173b5d27, inset 0 1px #fff;
   }
