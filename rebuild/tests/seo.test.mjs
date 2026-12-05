@@ -130,6 +130,40 @@ test('sitemap includes only visible, verified local hero images', async () => {
   assert.doesNotMatch(missing, /<image:loc>/)
   assert.equal((missing.match(/<loc>/g) ?? []).length, 3)
 })
+
+test('current public hero images are available to an explicitly opted-in sitemap but stay noindex on preview', async () => {
+  // This is an isolated configuration fixture, not a change to deployment settings.
+  const config = { ...prod, SEO_INDEXABLE_PATHS: [...publicPaths].join(',') }
+  const heroes = new Map()
+  const fetchPage = async path => {
+    const file = path === '/' ? 'index' : path.slice(1)
+    const source = await readFile(new URL(`../public/marketing/${file}.html`, import.meta.url), 'utf8')
+    const tag = source.match(/<img\b[^>]*\bfetchpriority="high"[^>]*>/i)?.[0]
+    const image = tag?.match(/\bsrc="([^"]+)"/i)?.[1]
+    assert.ok(image?.startsWith('/media/'), `${path} has a local visible hero`)
+    heroes.set(path, image)
+    return html(source)
+  }
+  const fetchImage = async path => {
+    const bytes = await readFile(new URL(`../public${path}`, import.meta.url))
+    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF', path)
+    assert.equal(bytes.subarray(8, 12).toString(), 'WEBP', path)
+    return new Response(bytes, { headers: { 'Content-Type': 'image/webp' } })
+  }
+  const response = await seoResource(req(`${liveOrigin}/sitemap.xml`), config, fetchPage, fetchImage)
+  assert.equal(response.status, 200)
+  const sitemap = await response.text()
+  assert.equal((sitemap.match(/<image:loc>/g) ?? []).length, publicPaths.size)
+  const entries = sitemap.match(/<url>[\s\S]*?<\/url>/g) ?? []
+  for (const [path, image] of heroes) {
+    const entry = entries.find(value => value.includes(`<loc>${liveOrigin}${path}</loc>`))
+    assert.ok(entry?.includes(`<image:loc>${liveOrigin}${image}</image:loc>`), path)
+    const preview = await applySeo(req(`https://preview.workers.dev${image}`), config, await fetchImage(image))
+    assert.equal(preview.headers.get('X-Robots-Tag'), 'noindex, nofollow', image)
+  }
+  const previewSitemap = await seoResource(req('https://preview.workers.dev/sitemap.xml'), config, fetchPage, fetchImage)
+  assert.equal(previewSitemap.status, 404)
+})
 test('only reviewed sitemap images are indexable on the configured production host', async () => {
   const image = () => new Response('image', { headers: { 'content-type': 'image/webp' } })
   assert.equal((await applySeo(req(`${liveOrigin}/media/home-exterior.webp`), prod, image())).headers.get('x-robots-tag'), null)

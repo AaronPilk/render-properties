@@ -7,6 +7,11 @@ const expectedPaths = [
   '/for-loan-officers', '/for-real-estate-agents', '/how-it-works', '/lead-management', '/professional-connections', '/territories',
   '/resources', '/resources/lead-follow-up', '/resources/lender-agent-collaboration', '/resources/understanding-refinancing',
   '/about', '/contact', '/buy-property', '/sell-property', '/refinance-quote', '/realtor-register', '/lender-register', '/vendor-register',
+  '/resources/building-an-agent-referral-network', '/resources/responding-to-new-leads',
+  '/resources/evaluating-lead-programs', '/resources/writing-a-professional-profile',
+  '/resources/contact-consent-and-outreach', '/resources/working-with-service-professionals',
+  '/resources/mortgage-preapproval-basics', '/resources/preparing-to-buy-a-home',
+  '/resources/preparing-to-sell-a-home', '/resources/using-render-on-your-phone',
 ]
 const originalPaths = ['/buy-property', '/sell-property', '/refinance-quote', '/realtor-register', '/lender-register', '/vendor-register']
 const inquiryKinds = new Map([['/buy-property','buyer'],['/sell-property','seller'],['/refinance-quote','refinance']])
