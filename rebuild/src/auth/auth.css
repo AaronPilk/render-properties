@@ -52,3 +52,6 @@
 @media (prefers-reduced-transparency: reduce) { .auth-topbar { background: #fff; backdrop-filter: none; } }
 @media (forced-colors: active) { .auth-card, .auth-topbar, .auth-card input, .auth-primary { border: 1px solid CanvasText; } }
 @media (max-width: 380px) { .auth-brand-secondary { display: none; } .auth-card { border-radius: 1.3rem; } }
+
+/* Owner-supplied Render lockup (transparent cut). */
+.auth-brand-logo { display: block; width: auto; height: 34px; }

@@ -83,8 +83,10 @@ h3 { font-size: 1.14rem; line-height: 1.3; letter-spacing: -0.012em; font-weight
 .site-header { position: fixed; inset: 0 0 auto; z-index: 50; padding: 12px var(--gutter) 0; pointer-events: none; }
 .nav-bar { position: relative; pointer-events: auto; display: flex; align-items: center; gap: 24px; max-width: 1280px; height: 60px; margin-inline: auto; padding: 0 10px 0 18px; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: var(--r-lg); background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 1px 2px rgba(10, 31, 58, 0.05), 0 8px 30px rgba(10, 31, 58, 0.08); transition: background-color 240ms ease, box-shadow 240ms ease; }
 .is-scrolled .nav-bar { background: rgba(255, 255, 255, 0.86); box-shadow: 0 1px 2px rgba(10, 31, 58, 0.06), 0 12px 36px rgba(10, 31, 58, 0.14); }
-.brand { display: inline-flex; align-items: center; gap: 10px; flex: none; text-decoration: none; color: var(--navy); }
-.brand img { width: 34px; height: 34px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; flex: none; min-height: 44px; text-decoration: none; color: var(--navy); }
+/* Owner-supplied Render lockup; sized by height so its proportions never change. */
+.brand img { display: block; width: auto; height: 30px; }
+.brand-full img { height: 64px; }
 .brand-word { display: flex; flex-direction: column; font-size: 1.06rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1; }
 .brand-sub { margin-top: 3px; font-size: 0.6rem; font-weight: 650; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange-ink); }
 .nav-links { display: flex; gap: 4px; margin-inline: auto; }
@@ -123,7 +125,7 @@ h3 { font-size: 1.14rem; line-height: 1.3; letter-spacing: -0.012em; font-weight
 .hero-media, .page-backdrop, .phone-band-media, .closing-media { position: absolute; inset: 0; z-index: -2; }
 .hero-media img, .page-backdrop img, .phone-band-media img, .closing-media img { width: 100%; height: 100%; object-fit: cover; }
 .hero::before, .page-masthead::before, .phone-band::before, .closing::before { content: ""; position: absolute; inset: 0; z-index: -1; }
-.hero::before { background: linear-gradient(90deg, rgba(8, 24, 45, 0.88) 0%, rgba(8, 24, 45, 0.62) 46%, rgba(8, 24, 45, 0.18) 100%), linear-gradient(0deg, rgba(8, 24, 45, 0.7) 0%, transparent 38%); }
+.hero::before { background: linear-gradient(90deg, rgba(8, 24, 45, 0.88) 0%, rgba(8, 24, 45, 0.66) 40%, rgba(8, 24, 45, 0.16) 75%, rgba(8, 24, 45, 0.06) 100%), linear-gradient(0deg, rgba(8, 24, 45, 0.7) 0%, transparent 38%), linear-gradient(180deg, rgba(8, 24, 45, 0.35), transparent 22%); }
 .hero-home { min-height: min(100svh, 940px); display: grid; grid-template-rows: 1fr auto; }
 .hero-inner { display: flex; align-items: center; padding-top: calc(var(--header-h) + 64px); padding-bottom: 40px; }
 .hero-copy { max-width: 700px; }
@@ -265,7 +267,7 @@ h3 { font-size: 1.14rem; line-height: 1.3; letter-spacing: -0.012em; font-weight
 
 /* Inner pages */
 .page-masthead { min-height: clamp(480px, 70svh, 680px); display: flex; align-items: end; }
-.page-masthead::before { background: linear-gradient(90deg, rgba(8, 24, 45, 0.9) 0%, rgba(8, 24, 45, 0.62) 55%, rgba(8, 24, 45, 0.3) 100%), linear-gradient(0deg, rgba(8, 24, 45, 0.6), transparent 50%); }
+.page-masthead::before { background: linear-gradient(90deg, rgba(8, 24, 45, 0.9) 0%, rgba(8, 24, 45, 0.7) 38%, rgba(8, 24, 45, 0.22) 72%, rgba(8, 24, 45, 0.08) 100%), linear-gradient(0deg, rgba(8, 24, 45, 0.55), transparent 45%), linear-gradient(180deg, rgba(8, 24, 45, 0.35), transparent 22%); }
 .masthead-inner { padding-top: calc(var(--header-h) + 72px); padding-bottom: clamp(48px, 7vw, 88px); }
 .page-title { max-width: 760px; }
 .page-title h1 { font-size: clamp(2.3rem, 5vw, 4rem); }
@@ -370,9 +372,16 @@ h3 { font-size: 1.14rem; line-height: 1.3; letter-spacing: -0.012em; font-weight
 .js [data-hero] { opacity: 0; transform: translateY(18px); transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out); }
 .js .is-loaded [data-hero], .js.is-loaded [data-hero] { opacity: 1; transform: none; }
 .js .hero-proof[data-hero] { transition-delay: 240ms; }
-.js [data-reveal] [data-stagger], .js [data-reveal].reveal-self { opacity: 0; transform: translateY(26px); transition: opacity 800ms var(--ease-out), transform 800ms var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
-.js [data-reveal] > .section-heading, .js [data-reveal] > .wrap > .section-heading, .js [data-reveal] .workspace-copy > :not(.feature-list), .js [data-reveal] .phone-band-copy, .js [data-reveal] .closing-copy, .js [data-reveal] .faq-intro, .js [data-reveal] .content-heading, .js [data-reveal] .library-heading, .js [data-reveal] .page-cta-inner > div:first-child { opacity: 0; transform: translateY(20px); transition: opacity 800ms var(--ease-out), transform 800ms var(--ease-out); }
-.js [data-reveal].is-visible [data-stagger], .js [data-reveal].is-visible.reveal-self, .js [data-reveal].is-visible > .section-heading, .js [data-reveal].is-visible > .wrap > .section-heading, .js [data-reveal].is-visible .workspace-copy > *, .js [data-reveal].is-visible .phone-band-copy, .js [data-reveal].is-visible .closing-copy, .js [data-reveal].is-visible .faq-intro, .js [data-reveal].is-visible .content-heading, .js [data-reveal].is-visible .library-heading, .js [data-reveal].is-visible .page-cta-inner > div:first-child { opacity: 1; transform: none; }
+/* Scroll reveal: site.js marks each block below the fold with .rv and adds
+   .in when it scrolls into view, so motion happens where the reader is looking. */
+.js .rv { opacity: 0; transform: translate3d(0, 40px, 0); transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out); transition-delay: var(--rv-delay, 0ms); }
+.js .rv.in { opacity: 1; transform: none; }
+/* Card photos settle: they start slightly enlarged and ease back as the card arrives. */
+.js .rv .settle, .js .rv.settle { scale: 1.14; transition: scale 1600ms var(--ease-out), transform 700ms var(--ease-out); transition-delay: var(--rv-delay, 0ms); }
+.js .rv.in .settle, .js .rv.in.settle { scale: 1; }
+/* Page heroes settle in on load. */
+.js .hero-media img, .js .page-backdrop img { scale: 1.1; transition: scale 2200ms var(--ease-out); }
+.js.is-loaded .hero-media img, .js.is-loaded .page-backdrop img { scale: 1; }
 .js .workspace-visual[data-reveal] .phone { opacity: 0; transform: translateY(40px) rotate(-2deg); transition: opacity 1000ms var(--ease-out), transform 1000ms var(--ease-out); }
 .js .workspace-visual[data-reveal].is-visible .phone { opacity: 1; transform: none; }
 .js .workspace-visual[data-reveal] .float-chip { opacity: 0; transition: opacity 700ms var(--ease-out) 500ms, translate 700ms var(--ease-out) 500ms; translate: 0 16px; }
@@ -381,8 +390,11 @@ h3 { font-size: 1.14rem; line-height: 1.3; letter-spacing: -0.012em; font-weight
 .js .workspace-visual.is-visible .chip-bottom { animation: float 8s ease-in-out 1.6s infinite reverse; }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 [data-parallax] { will-change: transform; }
+/* Lower photo bands get 56px of spare image above and below for their drift. */
+.phone-band-media[data-parallax], .closing-media[data-parallax] { inset: -56px 0; }
 @media (prefers-reduced-motion: reduce) {
-  .js [data-hero], .js [data-reveal] [data-stagger], .js [data-reveal] *, .js .workspace-visual[data-reveal] .phone, .js .workspace-visual[data-reveal] .float-chip { transform: none !important; translate: none !important; transition-property: opacity !important; transition-duration: 400ms !important; transition-delay: 0ms !important; animation: none !important; }
+  .js [data-hero], .js .rv, .js .rv *, .js [data-reveal] *, .js .workspace-visual[data-reveal] .phone, .js .workspace-visual[data-reveal] .float-chip { transform: none !important; translate: none !important; scale: none !important; transition-property: opacity !important; transition-duration: 400ms !important; transition-delay: 0ms !important; animation: none !important; }
+  .js .hero-media img, .js .page-backdrop img { scale: none; transition: none; }
   .role-card img, .journey-card img, .guide-image img { transition: none; }
 }
 
@@ -430,6 +442,12 @@ h3 { font-size: 1.14rem; line-height: 1.3; letter-spacing: -0.012em; font-weight
   .questions summary { padding-right: 40px; font-size: 1rem; }
   .questions details p { padding-right: 0; }
   .answer { padding: 20px; }
+  /* Phones: the hero photo becomes its own rounded card below the floating
+     bar, so faces are never hidden behind the bar or the headline. */
+  .page-masthead, .hero-home { display: block; min-height: 0; }
+  .page-backdrop, .hero-home .hero-media { position: relative; inset: auto; z-index: 0; height: min(64vw, 300px); margin: calc(var(--header-h) + 10px) var(--gutter) 0; overflow: hidden; border-radius: var(--r-lg); transform: none !important; }
+  .page-masthead::before, .hero-home::before { display: none; }
+  .masthead-inner, .hero-home .hero-inner { padding-top: 28px; }
 }
 /* Landscape phones: keep the hero compact so actions stay in view. */
 @media (max-height: 500px) and (orientation: landscape) {
