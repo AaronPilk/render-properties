@@ -41,7 +41,18 @@ Generated with the Higgsfield connector (model `gpt_image_2_6`) on 2026-12-04 to
 Codex integration: `worker/seo.ts` `publicImages` now includes all 24 new round-two image/mark files; the replaced social-share image was already listed. This prepares verified hero imagery for the image sitemap after a separately approved production indexing opt-in. Preview images and pages remain noindex; no deployment or indexing settings were changed.
 
 
-## Round three photography (replaces round-two people imagery)
+## Professional photography pass (replaces round-three candid styling)
+
+After review, Aaron asked for more professional imagery: polished, brightly lit, high-end brokerage quality, still with no repeated faces. Every round-three people photo was regenerated under the same 27 filenames, so page markup, focus points and the Worker allowlist are unchanged.
+
+- Higgsfield `soul_2` (2k), 2026-12-05. Eight samples were approved by Aaron before the full set was made. All people are synthetic, not customers, agents or lenders. No real people, brands or identifiable places.
+- Style: corporate lifestyle photography, 85mm look, soft window light, clean neutral grade, business attire, subjects not looking at the camera.
+- Ten attempts were discarded and regenerated for invented on-image text, laptop or uniform logos, lettering on signs and vests, or an unbuttoned shirt.
+- `open-house-sign` now shows an agent holding keys on a front walk (no sign, to avoid lettering). `inspector-basement` is cropped 12% from the left to remove an appliance label. `open-house-sign` and `movers-boxes` are mirrored.
+- Derivatives: 16:9 at 1920/1280/640 and 3:2 at 1280/640 WebP, as before. `social-share.webp` is re-cut from the new `kitchen-showing`.
+- Originals (2048 px): `/Users/pilksclaes/higgsfieldimages/render-properties-pro/` (outside the repository).
+
+## Round three photography (replaced by the professional pass above)
 
 Round-two photos reused one synthetic woman in nearly every image and read as stock/AI. Round three replaces every people photo on the public site and in every guide with a varied set: different people in each image (ages from twenties to sixties; Black, white, Latino, East Asian, South Asian, Middle Eastern, Filipino and Pacific Islander), ordinary real-world settings (kitchens, small offices, driveways, cafes, cars, basements) and candid 35mm documentary styling. No face is repeated across images.
 

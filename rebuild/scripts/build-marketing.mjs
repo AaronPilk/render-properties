@@ -61,13 +61,13 @@ const wideNames = ["kitchen-showing", "agents-walkup", "lender-office-laugh", "a
 // Focal point of each photo (object-position), so cover-cropped heroes and
 // cards keep faces in frame and clear of the floating header.
 const focus = {
-  "kitchen-showing": "62% 30%", "agents-walkup": "60% 45%", "lender-office-laugh": "68% 35%", "agent-vacant-home": "78% 40%",
-  "cafe-three-way": "62% 30%", "mixer-handshake": "62% 25%", "reading-tablet": "80% 25%", "agent-car-call": "72% 30%",
-  "standing-desk-review": "55% 25%", "kitchen-table-review": "55% 35%", "team-standup": "55% 30%", "front-desk-call": "62% 40%",
-  "open-house-sign": "62% 40%", "lender-signing": "75% 25%", "movers-boxes": "60% 25%", "patio-coffee": "50% 40%",
-  "evening-reply": "75% 30%", "report-review": "62% 25%", "headshot-session": "70% 40%", "phone-contacts": "50% 40%",
-  "inspector-roofline": "62% 25%", "sidewalk-map": "66% 35%", "lender-desk-call": "62% 25%", "agent-lockbox": "62% 55%",
-  "inspector-basement": "66% 20%", "couple-paperwork": "45% 30%", "desk-notes": "55% 50%",
+  "kitchen-showing": "65% 25%", "agents-walkup": "72% 30%", "lender-office-laugh": "60% 10%", "agent-vacant-home": "55% 0%",
+  "cafe-three-way": "60% 0%", "mixer-handshake": "50% 0%", "reading-tablet": "78% 20%", "agent-car-call": "65% 25%",
+  "standing-desk-review": "58% 0%", "kitchen-table-review": "52% 0%", "team-standup": "55% 0%", "front-desk-call": "65% 30%",
+  "open-house-sign": "60% 30%", "lender-signing": "55% 0%", "movers-boxes": "55% 0%", "patio-coffee": "55% 30%",
+  "evening-reply": "65% 25%", "report-review": "72% 30%", "headshot-session": "65% 40%", "phone-contacts": "50% 50%",
+  "inspector-roofline": "60% 30%", "sidewalk-map": "66% 40%", "lender-desk-call": "45% 20%", "agent-lockbox": "55% 25%",
+  "inspector-basement": "57% 20%", "couple-paperwork": "55% 30%", "desk-notes": "50% 50%",
 };
 const photo = { width: 1280, height: 853, widths: [640, 1280] };
 const mediaSizes = {

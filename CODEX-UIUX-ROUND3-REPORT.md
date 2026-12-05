@@ -174,3 +174,13 @@ None.
 - Generated HTML comes only from `npm run site:build`.
 - Inquiry forms stay disabled. ZIP routing stays off. Pages stay noindex.
 - The untracked root files (`render-properties-logo-new.png`, `CLAUDE-UIUX-HANDOFF.md`, `uiux-screens/`, `uiux-screens-round2/`) were read but not modified.
+
+## Follow-up: professional photography pass
+
+Aaron reviewed round three and asked for more professional photos. All 27 people photos were regenerated in a polished brokerage style, under the same filenames. Aaron approved 8 samples first.
+
+- No new filenames, so the Worker image allowlist Codex added in `ce45180` already covers every variant. No Worker change is needed.
+- `rebuild/scripts/build-marketing.mjs`: only the `focus` (object-position) map changed, to keep heads clear of the top bar with the new framing.
+- Generated HTML was regenerated with `npm run site:build`. The 29 pages were screenshotted at 1440 and 390, and no heads are hidden under the header.
+- `npm test` 225/225, `npm run lint` clean, `npm run build` passes.
+- Still not deployed, pushed or merged.
