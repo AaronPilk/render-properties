@@ -12,7 +12,7 @@ import { LeadAllocation } from './lead-allocation/LeadAllocation'
 import { ContactPermissions } from './contact-permissions/ContactPermissions'
 import { AdminBilling } from '../billing/BillingPanels'
 import { AdminStripeLink } from '../billing/AdminStripeLink'
-import { AdminTerritories } from '../territories/Territories'
+import { MarketSettings } from '../marketplace/MarketSettings'
 import './admin.css'
 
 type State = { status: 'loading' } | { status: 'error' } | AdminResult
@@ -20,7 +20,8 @@ const adminGroups = [
   { id: 'admin-overview', label: 'Overview' },
   { id: 'admin-people', label: 'People and access' },
   { id: 'admin-leads', label: 'Leads' },
-  { id: 'admin-billing', label: 'Billing and territories' },
+  { id: 'admin-markets', label: 'Markets' },
+  { id: 'admin-billing', label: 'Billing history' },
 ]
 function label(value: string) { return value.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase()) }
 function date(value: string) { const parsed = new Date(value); return Number.isNaN(parsed.getTime()) ? 'Date unavailable' : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(parsed) }
@@ -53,7 +54,7 @@ export function AdminWorkspace() {
       <button className="admin-signout" onClick={async () => { const result = await auth.signOut(); if (!result.ok) setSignOutError(result.message) }}><LogOut size={16}/> Sign out</button>
     </header>
     <main className="admin-main" id="admin-main" tabIndex={-1}>
-      <div className="admin-heading"><div><p>RENDER ADMIN</p><h1>Admin dashboard</h1><span>Review roles, route leads, and manage billing and territories.</span></div>
+      <div className="admin-heading"><div><p>RENDER ADMIN</p><h1>Admin dashboard</h1><span>Manage markets, professional accounts, leads and billing history.</span></div>
         {state.status === 'ready' && <button className="admin-refresh" onClick={refresh}><RefreshCw size={16}/> Refresh</button>}
       </div>
       {signOutError && <p className="admin-error" role="alert">{signOutError}</p>}
@@ -83,11 +84,11 @@ export function AdminWorkspace() {
         {supabase && <LeadAllocation key={`allocation-${leadOptionsVersion}`} client={supabase} />}
         {supabase && <ContactPermissions key={`contacts-${leadOptionsVersion}`} client={supabase} />}
         </section>
-        <section className="admin-group" id="admin-billing" aria-labelledby="admin-billing-title"><h2 className="admin-group-title" id="admin-billing-title">Billing and territories</h2>
+        <section className="admin-group" id="admin-markets" aria-labelledby="admin-markets-title"><h2 className="admin-group-title" id="admin-markets-title">Markets</h2>{supabase && <MarketSettings client={supabase} />}</section>
+        <section className="admin-group" id="admin-billing" aria-labelledby="admin-billing-title"><h2 className="admin-group-title" id="admin-billing-title">Billing history</h2>
         {supabase && <><AdminBilling client={supabase} /><AdminStripeLink client={supabase} /></>}
-        {supabase && <AdminTerritories client={supabase} />}
         </section>
-        <p className="admin-note"><ShieldCheck size={16}/> Role reviews, lead permissions and territory changes are audited. Billing status and territory grants are managed separately.</p>
+        <p className="admin-note"><ShieldCheck size={16}/> Market settings and account changes are recorded. Historical billing and territory records are preserved; territories are no longer offered.</p>
       </>}
     </main>
   </div>

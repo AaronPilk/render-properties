@@ -46,6 +46,8 @@ jobs:
         run: python3 supabase/tests/territory_concurrency.py
       - name: Concurrent contact invitations
         run: python3 supabase/tests/contacts_concurrency.py
+      - name: Concurrent market settings and professional registrations
+        run: python3 supabase/tests/marketplace_concurrency.py
       - name: Synthetic migration utility
         run: python3 -m unittest discover -s tools/migration -p 'test_*.py'
       - name: Nonpersonal ZIP reference parser
