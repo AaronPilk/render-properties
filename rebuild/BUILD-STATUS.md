@@ -20,7 +20,7 @@ The new registration/configuration components are connected to their proposed RP
 
 ### Latest verification
 
-- **265/265 automated tests passed; lint and build passed**, including the final keyboard-focus adjustments.
+- **268/268 automated tests passed; lint and build passed**, including keyboard-focus adjustments and the minimum 9 AM form-notification rule. An earlier admin opening cannot release an overnight form text before 9 AM; a later opening still applies.
 - Complete disposable SQL suite passed, including the new registration/market checks and **four concurrent-race scenarios**. These exercise configuration/registration consistency and access boundaries, not a finished financial ledger or live paid-lead allocation transaction.
 - Offline demo passed **12 synthetic scenarios**. Its purchases, handoffs and communication intents remain simulated.
 - Browser checks used synthetic component fixtures: LO/federal-bank and Realtor saves, invalid-price rejection, preserved settings history, keyboard completion/focus and phone-width overflow. They verify these inspected component behaviors, **not hosted end-to-end authentication, real provider delivery or physical-device behavior**.

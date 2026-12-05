@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { planFormInquiry } from '../worker/marketplace/forms.ts'
 import { DEFAULT_DUPLICATE_WINDOW_MS } from '../worker/marketplace/policy.ts'
+import { getCommunicationHours } from '../worker/marketplace/hours.ts'
 
 const now = Date.parse('2026-12-06T01:00:00Z') // 8 PM New York, before next morning.
 const dma = 'synthetic-dma'
@@ -30,6 +31,49 @@ test('opening changes notification readiness, never ownership or credits for a r
   assert.equal(result.allocation.status, 'retain'); assert.equal(result.allocation.debit, null)
   assert.equal(result.allocation.ownerId, customer.id); assert.equal(result.notification.status, 'ready_intent')
   assert.equal(result.notification.availableAtMs, opens)
+})
+
+test('earlier configured opening cannot release overnight form texts before 9 AM, including on recheck', () => {
+  const communication = { timeZone: 'America/New_York', opensAt: '07:00' }
+  const result = planFormInquiry(input(), communication)
+  assert.equal(result.allocation.status, 'allocate')
+  assert.equal(result.notification.status, 'queued_intent')
+  assert.equal(result.notification.availableAtMs, Date.parse('2026-12-06T14:00:00Z'))
+  const early = Date.parse('2026-12-06T12:00:00Z') // 7 AM New York.
+  const atOpening = planFormInquiry(input({ nowMs: early, assignments: [assignment] }), communication)
+  assert.equal(atOpening.allocation.status, 'retain'); assert.equal(atOpening.allocation.debit, null)
+  assert.equal(atOpening.notification.status, 'queued_intent')
+  assert.equal(atOpening.notification.availableAtMs, Date.parse('2026-12-06T14:00:00Z'))
+  assert.equal(getCommunicationHours({ nowMs: early, ...communication }).isOpen, true,
+    'other approved call/text hours retain their separately configured opening')
+  const nine = Date.parse('2026-12-06T14:00:00Z')
+  const ready = planFormInquiry(input({ nowMs: nine, assignments: [assignment] }), communication)
+  assert.equal(ready.notification.status, 'ready_intent'); assert.equal(ready.notification.availableAtMs, nine)
+})
+
+test('later approved opening wins; windows ending before 9 AM hold form messages without delaying allocation', () => {
+  const later = planFormInquiry(input(), { timeZone: 'America/New_York', opensAt: '10:00' })
+  assert.equal(later.notification.availableAtMs, Date.parse('2026-12-06T15:00:00Z'))
+  for (const closesAt of ['08:00', '09:00']) {
+    const noWindow = planFormInquiry(input(), { timeZone: 'America/New_York', opensAt: '07:00', closesAt })
+    assert.equal(noWindow.allocation.status, 'allocate')
+    assert.equal(noWindow.notification.status, 'held'); assert.equal(noWindow.notification.availableAtMs, null)
+  }
+  const invalid = planFormInquiry(input(), { timeZone: 'America/New_York', opensAt: '07:99' })
+  assert.equal(invalid.notification.status, 'held')
+})
+
+test('form minimum is 9 AM in the market time zone across daylight saving changes', () => {
+  for (const [receipt, timeZone, expected] of [
+    ['2027-03-14T06:00:00Z', 'America/New_York', '2027-03-14T13:00:00Z'],
+    ['2027-11-07T05:00:00Z', 'America/New_York', '2027-11-07T14:00:00Z'],
+    ['2027-03-14T09:00:00Z', 'America/Los_Angeles', '2027-03-14T16:00:00Z'],
+  ]) {
+    const receivedAtMs = Date.parse(receipt)
+    const result = planFormInquiry(input({ nowMs: receivedAtMs, inquiry: { ...inquiry, receivedAtMs } }), { timeZone, opensAt: '07:00' })
+    assert.equal(result.notification.status, 'queued_intent')
+    assert.equal(result.notification.availableAtMs, Date.parse(expected))
+  }
 })
 
 test('ambiguous identity, changed-market protection and unknown communication settings never disclose a buyer to a new owner', () => {
