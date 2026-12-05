@@ -1,4 +1,6 @@
 // Progressive enhancement only. Every page and link works without this module.
+document.documentElement.classList.add("js");
+
 const menu = document.querySelector(".mobile-nav");
 if (menu) {
   menu.addEventListener("keydown", (event) => {
@@ -16,6 +18,7 @@ if (menu) {
     }),
   );
 }
+
 const previewButtons = document.querySelectorAll("[data-role-preview]");
 previewButtons.forEach((button) =>
   button.addEventListener("click", () => {
@@ -28,3 +31,22 @@ previewButtons.forEach((button) =>
     });
   }),
 );
+
+// Reveal each section once as it scrolls into view. Without
+// IntersectionObserver, or with reduced motion, everything stays visible.
+const revealed = document.querySelectorAll("[data-reveal]");
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add("is-visible");
+        observer.unobserve(entry.target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+  );
+  revealed.forEach((element) => observer.observe(element));
+} else {
+  revealed.forEach((element) => element.classList.add("is-visible"));
+}

@@ -1,8 +1,30 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 :root {
-  font-family: "DM Sans", system-ui, sans-serif;
-  color: #172a41;
-  background: #f6f8fb;
+  /* Render design tokens, shared by the member workspace and admin. They
+     match the public site: system type, navy and Render blue, orange accent,
+     warm neutral surfaces. */
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  --rp-blue: #174b86;
+  --rp-navy: #102f54;
+  --rp-navy-deep: #0b2340;
+  --rp-orange: #f79432;
+  --rp-orange-soft: #fde7cf;
+  --rp-ink: #0f2238;
+  --rp-muted: #586779;
+  --rp-sand: #f3f0eb;
+  --rp-sand-2: #e9e5de;
+  --rp-surface: #ffffff;
+  --rp-line: rgba(16, 47, 84, .1);
+  --rp-line-strong: rgba(16, 47, 84, .18);
+  --rp-radius-lg: 24px;
+  --rp-radius-md: 18px;
+  --rp-radius-sm: 12px;
+  --rp-shadow-sm: 0 1px 2px rgba(11, 35, 64, .06), 0 2px 8px rgba(11, 35, 64, .05);
+  --rp-shadow: 0 1px 2px rgba(11, 35, 64, .06), 0 10px 30px rgba(11, 35, 64, .07), 0 30px 70px rgba(11, 35, 64, .06);
+  --rp-ease-out: cubic-bezier(.23, 1, .32, 1);
+  font-family: var(--font-text);
+  color: var(--rp-ink);
+  background: var(--rp-sand);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -26,7 +48,7 @@ button:focus-visible,
 a:focus-visible,
 select:focus-visible,
 input:focus-visible {
-  outline: 3px solid #ee9c43;
+  outline: 3px solid #f79432;
   outline-offset: 3px;
 }
 h1,

@@ -13,9 +13,12 @@ type Props = {
 
 export function AuthScreen({ onContinue, onBack }: Props) {
   const auth = useAuth()
-  const [mode, setMode] = useState<Mode>(
-    initialAuthMode(window.location.pathname),
-  )
+  // Public "Create account" links add ?start=account so visitors land on the
+  // sign-up form. This only picks which form shows first.
+  const [mode, setMode] = useState<Mode>(() => {
+    const initial = initialAuthMode(window.location.pathname)
+    return initial === 'sign-in' && new URLSearchParams(window.location.search).get('start') === 'account' ? 'sign-up' : initial
+  })
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
@@ -73,12 +76,14 @@ export function AuthScreen({ onContinue, onBack }: Props) {
   return <main className="auth-screen">
     <div className="auth-shell">
     <header className="auth-topbar">
-      <p className="auth-brand"><span className="auth-brand-mark" aria-hidden="true">R</span><span>Render <span className="auth-brand-secondary">Properties</span></span></p>
+      <p className="auth-brand"><img className="auth-brand-mark" src="/media/render-mark.webp" width="36" height="36" alt="" /><span>Render <span className="auth-brand-secondary">Properties</span></span></p>
       {onBack && <button className="auth-back" type="button" onClick={onBack}>Back to Render</button>}
     </header>
     <section className="auth-card" aria-labelledby="auth-title">
       <p className="auth-eyebrow">RENDER WORKSPACE</p>
       <h1 id="auth-title" aria-live="polite">{title}</h1>
+      {mode === 'sign-up' && auth.status !== 'signed-in' && <p className="auth-lede">After you confirm your email, you can build your profile and request your loan officer, agent or service professional role.</p>}
+      {mode === 'sign-in' && auth.status !== 'signed-in' && <p className="auth-lede">Sign in to your profile, connections and messages.</p>}
       {auth.status === 'loading' ? <p role="status">Checking your session…</p>
         : auth.status === 'unconfigured' ? <p role="status">Account access is not configured in this environment yet.</p>
           : auth.status === 'signed-in' && (mode === 'sign-in' || mode === 'sign-up') ? <>
@@ -113,7 +118,7 @@ export function AuthScreen({ onContinue, onBack }: Props) {
             {mode === 'sign-in' ? <div className="auth-actions">
               <button type="button" className="auth-link" disabled={busy} onClick={() => changeMode('forgot')}>Forgot password?</button>
               <button type="button" className="auth-link" disabled={busy} onClick={() => changeMode('sign-up')}>Create account</button>
-            </div> : <button type="button" className="auth-link" disabled={busy} onClick={() => changeMode('sign-in')}>Back to sign in</button>}
+            </div> : <button type="button" className="auth-link" disabled={busy} onClick={() => changeMode('sign-in')}>{mode === 'sign-up' ? 'Already have an account? Sign in' : 'Back to sign in'}</button>}
           </>}
       {error && <p id="auth-error" className="auth-error" role="alert">{error}</p>}
       {message && <p className="auth-message" role="status">{message}</p>}

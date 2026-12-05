@@ -65,7 +65,7 @@ export const pages = [
       { question: 'Does a connection guarantee a lead?', answer: 'No. A professional connection is a relationship in the workspace, not a promise of lead volume or assignment.' },
     ],
     related: [{ href: '/for-loan-officers', label: 'For loan officers' }, { href: '/for-real-estate-agents', label: 'For real estate agents' }, { href: '/lead-management', label: 'Lead management' }],
-    cta: { title: 'See the workspace for yourself.', text: 'Explore the separate member experience for professionals.', label: 'Open the workspace', href: '/app/' },
+    cta: { title: 'See the workspace for yourself.', text: 'Create an account, finish your profile and request the role that fits your work.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
   {
     path: '/lead-management', title: 'Lead Management for Professionals | Render Properties',
@@ -109,7 +109,7 @@ export const pages = [
       { question: 'Does connecting share consumer information?', answer: 'No. A connection on its own does not share a consumer’s contact details.' },
     ],
     related: [{ href: '/for-real-estate-agents', label: 'For real estate agents' }, { href: '/for-loan-officers', label: 'For loan officers' }, { href: '/resources/lender-agent-collaboration', label: 'Read the collaboration guide' }],
-    cta: { title: 'Make your next connection.', text: 'Open the member workspace to manage your professional profile and network.', label: 'Open the workspace', href: '/app/' },
+    cta: { title: 'Make your next connection.', text: 'Create an account to set up your profile and start finding professionals near you.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
   {
     path: '/territories', title: 'Territories | Render Properties',
@@ -331,7 +331,7 @@ export const pages = [
     heroImage: '/media/house-detail.webp', imageAlt: 'House keys resting on a wooden counter',
     sections: [
       { heading: 'Getting started', items: [
-        { title: 'Create an account', text: 'Open the workspace and choose the account creation option.' },
+        { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },
         { title: 'Complete your profile', text: 'Add accurate professional information that helps represent your work.' },
         { title: 'Request your role', text: 'Submit a request for the real estate professional role. A request is subject to review.' },
       ] },
@@ -342,7 +342,7 @@ export const pages = [
       { question: 'Will creating a profile guarantee leads?', answer: 'No. A profile and connection do not guarantee lead assignments.' },
     ],
     related: [{ href: '/for-real-estate-agents', label: 'Explore the agent experience' }, { href: '/professional-connections', label: 'How connections work' }, { href: '/lender-register', label: 'Lender getting started' }],
-    cta: { title: 'Continue to the workspace.', text: 'Sign in or choose the account creation option to begin.', label: 'Open the workspace', href: '/app/sign-in' },
+    cta: { title: 'Create your Render account.', text: 'It takes a few minutes. Confirm your email, finish your profile, then request your role.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
   {
     path: '/lender-register', title: 'Getting Started as a Lender | Render Properties',
@@ -352,7 +352,7 @@ export const pages = [
     heroImage: '/media/home-exterior.webp', imageAlt: 'A residential home exterior',
     sections: [
       { heading: 'Getting started', items: [
-        { title: 'Create an account', text: 'Open the workspace and choose the account creation option.' },
+        { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },
         { title: 'Complete your profile', text: 'Add accurate professional details and keep them current.' },
         { title: 'Request your role', text: 'Submit a request for the lending professional role. A request is subject to review.' },
       ] },
@@ -363,7 +363,7 @@ export const pages = [
       { question: 'How does the lending role become active?', answer: 'Members submit a role request, which is reviewed before approval.' },
     ],
     related: [{ href: '/for-loan-officers', label: 'Explore the loan officer experience' }, { href: '/lead-management', label: 'Explore lead management' }, { href: '/territories', label: 'Understand territories' }],
-    cta: { title: 'Continue to the workspace.', text: 'Sign in or choose the account creation option to begin.', label: 'Open the workspace', href: '/app/sign-in' },
+    cta: { title: 'Create your Render account.', text: 'It takes a few minutes. Confirm your email, finish your profile, then request your role.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
   {
     path: '/vendor-register', title: 'Getting Started as a Service Professional | Render Properties',
@@ -373,7 +373,7 @@ export const pages = [
     heroImage: '/media/house-detail.webp', imageAlt: 'House keys resting on a wooden counter',
     sections: [
       { heading: 'Getting started', items: [
-        { title: 'Create an account', text: 'Open the workspace and choose the account creation option.' },
+        { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },
         { title: 'Complete your details', text: 'Add accurate information about your professional work.' },
         { title: 'Request your role', text: 'Submit a service professional role request for review.' },
       ] },
@@ -384,6 +384,6 @@ export const pages = [
       { question: 'Does a profile guarantee referrals?', answer: 'No. A profile is not a promise of referrals or a particular business outcome.' },
     ],
     related: [{ href: '/how-it-works', label: 'How Render works' }, { href: '/realtor-register', label: 'Agent getting started' }, { href: '/lender-register', label: 'Lender getting started' }],
-    cta: { title: 'Continue to the workspace.', text: 'Sign in or choose the account creation option to begin.', label: 'Open the workspace', href: '/app/sign-in' },
+    cta: { title: 'Create your Render account.', text: 'It takes a few minutes. Confirm your email, finish your profile, then request your role.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
 ]
