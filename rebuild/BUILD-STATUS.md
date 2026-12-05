@@ -6,6 +6,8 @@ Updated December 5, 2026. Implemented behavior below is not a production-readine
 
 [PRODUCT-RULES.md](PRODUCT-RULES.md) supersedes conflicting earlier concepts. Both verified loan officers and Realtors buy nonexpiring DMA credits and share one rotation. No territories/exclusive ZIP rights, mandatory matching, automatic charges or included GoHighLevel. My Realtors supports a free direct handoff while the loan officer keeps ownership. GHL is an optional paid add-on; Twilio is direct.
 
+Richard's subsequent consolidated master email is now the single business source. It confirms this model and makes previously used Realtor shortcuts, customer-owned missed-call follow-up, equal lead quality and funded-demand advertising explicit. These clarifications updated the requirements and screen/schema proposals only; they do not represent new deployed screens or integrations. The verification results below belong to the earlier local code checkpoint.
+
 The first local foundation adds a pure allocation planner, market-local communication hours and an offline synthetic demo. See [marketplace scope and commands](worker/marketplace/README.md) and [proposed schema](design/DMA-MARKETPLACE-SCHEMA.md). These are not connected to request handlers or the database. The current app still has lender-only ownership, accepted-match handoff checks and legacy territory screens; those require an explicit migration and application update. The approved public design is unchanged.
 
 Remaining marketplace work includes database transactions/RLS/concurrency, verified credit purchases, direct handoff permissions, member/admin screens, provider delivery, migration and activation review. No new marketplace workflow is deployed or enabled by this foundation.

@@ -2,7 +2,7 @@
 
 Status: **schema proposal only — not implemented or applied**. Prepared December 5, 2026 on `codex/dma-marketplace-foundation`.
 
-This proposal follows Richard's consolidated fourteen decisions supplied by Aaron on December 5. Those decisions supersede the earlier exclusive-ZIP, lender-only, mandatory-matching and bundled-HighLevel concepts. The attached decisions are requirements evidence; they are not authorization to activate providers, spend money, contact customers or change production. This document changes no database, service configuration or application behavior.
+This proposal follows Richard's consolidated master email supplied by Aaron on December 5 after the earlier fourteen-question answers. The master email is the authoritative business source, summarized in [PRODUCT-RULES.md](../PRODUCT-RULES.md). It confirms the same model and supersedes the earlier exclusive-ZIP, lender-only, mandatory-matching and bundled-HighLevel concepts. The attached decisions are requirements evidence; they are not authorization to activate providers, spend money, contact customers or change production. This document changes no database, service configuration or application behavior.
 
 The parallel local foundation in `worker/marketplace/` now includes a pure allocation planner, market-local communication-hours functions and an offline synthetic demo. These are not wired into request handlers, Supabase, payments, phones or application screens. Their passing sequential tests do not establish database concurrency safety, RLS enforcement, durable idempotency or real provider dispatch behavior. The persistence and integration work below remains proposed and unapplied.
 
@@ -11,7 +11,7 @@ Richard states that Render has no current paying customers. Migration must verif
 ## 1. Product invariants
 
 1. Registration is free. Lenders and Realtors can both purchase buyer leads using prepaid, nonexpiring, DMA-specific credits. A subscription is not required.
-2. Each DMA has one round-robin pool containing both eligible paying roles. One delivery has one paying owner and consumes one credit. Different role prices do not create separate pools, role priority, or weighted turns.
+2. Each DMA has one round-robin pool containing both eligible paying roles. One delivery has one paying owner and consumes one credit. Both roles receive the same quality of buyer leads. Different role prices do not create separate pools, quality tiers, role priority, or weighted turns.
 3. Eligibility requires a current approved professional role, appropriate verified active license coverage, available credits, an active enrollment and no customer pause or admin suspension. License checks happen before purchase and again before receipt.
 4. ZIPs may help resolve a buying market. They confer no territory, ownership or exclusivity rights. Exclusive ZIP allocation must not remain an alternative path into the new marketplace.
 5. A genuine prospective homebuyer with valid contact details, appropriate consent and an identified buying market can qualify. Do not require preapproval, immediate purchase readiness or a response to outreach. Nonresponse and a missed call do not invalidate a delivered lead.
@@ -166,6 +166,8 @@ The caller must be the current lender owner of the episode. The recipient must b
 
 Direct assignment preserves the lender's owner ID, ownership protection clock, delivery debit and access. Replacing/removing the assignee revokes that assignment's permissions on the next authorized read, while retaining audit history. Removing someone from My Realtors should not silently unassign an existing lead; use a separate explicit assignment action. Preserve other lawful grants only after reconciliation rather than deleting them indiscriminately.
 
+Expose an owner-scoped projection of previously used Realtors from assignment history so the LO can select them easily alongside saved preferences. A historical selection shortcut does not recreate a match or restore old permissions; recheck current role, license, publication/contact visibility and assignment authorization before displaying or assigning a recipient. No duplicate relationship authority is needed just for a recent-agents list.
+
 ## 8. Twilio, market hours and communication queues
 
 | Proposed table | Purpose and fields |
@@ -179,6 +181,8 @@ Direct assignment preserves the lender's owner ID, ownership protection clock, d
 | `communication_exceptions` | Unknown market, failed/uncertain delivery, invalid endpoint or retained-owner suspension cases and resolution history. An operational exception queue, not a manual call-center/appointment product. |
 
 During open hours, a uniquely assigned live call routes only to that owner with the approved 30-second answer window and automated voicemail/missed-call handling. A missed call keeps its billable owner. Queue the required owner SMS with buyer name when available and phone number exactly once, checking the verified owner destination and permission to disclose. During open hours it is immediate; closed-hour SMS waits until reopening. Generic browser push remains free of buyer names/contact data.
+
+The assigned customer is responsible for missed-call follow-up. Ordinary missed calls are not staff follow-up assignments or a manual call-center workflow. Keep technical communication exceptions separate from that customer responsibility. Administrative suspensions record fraud, misconduct or compliance reasons and supporting audit evidence.
 
 All outbound call/text attempts recheck market-local open hours, exceptions, consent/suppression, recipient permission, retained assignment, current applicable license status and security restrictions immediately before dispatch. New-lead purchase/rotation eligibility is a separate check: zero credits after a delivery debit, or pausing new leads, must not block permitted communications or missed-call notifications for an existing owned lead. A license/security restriction can hold unsafe dispatch while preserving that owner. If closed, reschedule to the next allowed local opening using IANA time-zone rules, including daylight-saving changes. Do not store a fixed UTC offset. An unknown buying market must be identified before assignment; if its lawful hours cannot be determined, hold outbound communication rather than infer location from area code.
 
@@ -206,6 +210,8 @@ An activation request references both admin approval and confirmed payment/entit
 | `marketing_execution_jobs`, `marketing_spend_events` | Approved revision, idempotency key, limit reservations, provider request/outcome/reconciliation, observed spend and audit. Unknown publish/create outcomes require reconciliation, not blind duplicate execution. |
 
 Buyer campaign capacity is the sum of usable funded credits belonging to eligible, unpaused, unsuspended, appropriately licensed enrollments across both roles. Exclude unfunded orders, suspended/expired-scope accounts and credits unusable under their lot terms. If a market permits partial licensed coverage, campaign targeting and capacity must reflect that coverage; do not count one credit twice across jurisdictions or advertise uncovered segments.
+
+Do not start buyer acquisition speculatively in an unfunded DMA. Approved budgets and content are necessary controls, not substitutes for paid demand. Nationwide professional recruitment is a separate objective and must not be mistaken for funded buyer-market capacity.
 
 A zero-capacity transition requests campaign pause. Positive capacity requests resume only if current content/campaign approval, budget, acquisition-cost limits and spending ceilings still allow it and no admin override forbids it. Stale/failed capacity or spending reconciliation defaults to no new automated activation. Provider pause is eventually observed, not a guarantee that no more ad clicks/leads will arrive. Late inquiries enter the secured hold queue and are not oversold.
 
