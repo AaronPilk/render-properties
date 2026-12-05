@@ -1,41 +1,44 @@
-# Marketplace foundation
+# Marketplace rules and synthetic demo
 
-Rules: [PRODUCT-RULES.md](../../PRODUCT-RULES.md). Proposed persistence design: [DMA-MARKETPLACE-SCHEMA.md](../../design/DMA-MARKETPLACE-SCHEMA.md).
+Rules: [PRODUCT-RULES.md](../../PRODUCT-RULES.md). Persistence design: [DMA-MARKETPLACE-SCHEMA.md](../../design/DMA-MARKETPLACE-SCHEMA.md).
 
-## Scope
+Richard's final eight answers on December 5 override earlier verification, pricing and overnight-allocation proposals. These modules reflect those answers. They remain deterministic, side-effect-free helpers, not deployed purchases or phone routing.
 
-`policy.ts` is a deterministic, side-effect-free planner. It evaluates qualification, market-specific eligibility, mixed lender/Realtor rotation, repeat-inquiry retention and held delivery. It returns an **intent**, not a completed allocation. The calling server must supply trusted identity, market, qualification and verified-license evidence. Never accept these decisions from a public browser payload.
+## Modules and boundaries
 
-`hours.ts` determines whether a market's configured local communication window is open and the next permitted opening. It includes the 30-second call answer-window constant. It neither closes forms nor settles whether after-hours forms allocate immediately or at opening. Run it again when a delayed job dispatches; a previously computed time is not permanent permission.
+- `policy.ts` plans qualification, one shared LO/Realtor DMA rotation, repeat ownership and held delivery. Professional eligibility uses the customer's self-reported registration and explicit market authorization attestation. Realtors supply a license number/state. Mortgage professionals supply an NMLS ID plus state-licensed or federally registered status; the latter includes the self-reported federally chartered employer. There is no routine manual-verification or annual-recheck gate. Suspended accounts and missing/withdrawn declarations cannot receive new paid allocations. Free Realtor handoffs use the same declaration requirement with no balance or mandatory-match prerequisite.
+- `hours.ts` evaluates a market's configured local communication window and next opening, including time-zone changes. The call answer window remains 30 seconds.
+- `forms.ts` combines allocation with notification planning: an eligible overnight form produces an immediate ownership/debit intent and a notification queued for the next 9 AM local opening. Unknown communication settings hold the notification. Neither a ready intent nor a scheduled time authorizes a message; dispatch must recheck hours, consent and permissions.
+- `commercial.ts` contains configurable initial values ($49 LO, $34 Realtor, $500 minimum purchase, $50 low-balance threshold and $25 CAC target), immutable **review-only** purchase snapshots and balance display helpers. All money is integer cents. The snapshot preserves the entire amount and returns `accountingApprovalRequired: true` and `executable: false`. It does not grant credits, convert/floor $500 into whole leads, discard residual value, choose cross-price lot consumption, or charge a card. Those accounting decisions still need Richard's approval. The advertising planner checks aggregate funded demand from both roles; when any funded Realtor is eligible, cost must remain below that role's configured selling price and at or below $35. Passing it is not authorization to spend.
+- `replacements.ts` screens evidence-backed fraud, invalid-contact, spam and incorrectly billed duplicate requests for admin review. Nonresponse is not eligible. It always returns zero automatic credits. The local deadline interpretation is seven elapsed days from the original debit, including the exact deadline; late requests require exception review. The anchor and business-day calendar must be settled before activation. Two business days is a review target, not an automatic refund timer. Richard retains appeal and transfer-exception authority.
 
-Neither module is wired into Worker requests, Supabase, payments, phones or UI. They create no external effects. Existing runtime behavior, flags, credentials and deployments are unchanged. Territory/accepted-match behavior still exists in the old app implementation and is scheduled for retirement, not silently replaced by these helpers.
+The allocation planner's `creditsByDma` and one-credit debit are still a **synthetic integer-credit contract**. Do not wire dollar purchases to that contract until residual handling and immutable purchase-term consumption are approved and implemented transactionally. These helpers do not perform identity verification, legal licensing verification, concurrent database enforcement, email/SMS delivery, billing or CRM access.
+
+None of these modules is imported by running Worker request handlers. Separate database/application work must explicitly connect and test the workflows. Existing flags, secrets, providers and deployments are unchanged by these files; current legacy territory/accepted-match behavior is not silently replaced.
 
 ## Run the checks
 
 From `rebuild/`:
 
 ```sh
-node --test tests/marketplace-policy.test.mjs tests/marketplace-hours.test.mjs
+node --test tests/marketplace-*.test.mjs
 node tools/marketplace/demo.mjs
 npm test
 npm run lint
 npm run build
 ```
 
-The demo uses fictional IDs, a synthetic market and in-memory purchases/ledger/handoffs. It does not contact a payment processor, send messages, create user accounts or modify a database. Passing the sequential demo does not establish concurrent safety or production handoff authorization. Its fake approved-payment evidence must never become a production payment endpoint.
+The demo uses fictional IDs, a synthetic market and in-memory purchase/ledger/handoff operations. It does not contact a payment processor, send messages, create users or modify a database. Its approved-payment evidence is fake and must never become a production payment endpoint. The twelve sequential scenarios do not establish concurrent database safety or actual delivery.
 
-## Required production adapter
+## Required live adapter
 
-1. Resolve buyer identity and intended market, record consent/qualification evidence, validate current role/license scope and read versioned rules from authoritative records.
-2. Persist provider event identity separately from buyer identity and episode ownership. A transport retry must never be reinterpreted as a new inquiry after 30 days. Resolve delayed events against their original historical episode. Supply the immutable `duplicateWindowMs` snapshot on every assignment; changing an admin setting must not accidentally resell protected inquiries. The planner rejects overlapping protection intervals. Its missing-snapshot fallback exists for synthetic fixtures and cannot safely infer real historical policy.
-3. In one database transaction, lock/revalidate buyer identity/episode, the shared DMA rotation cursor and the selected credit wallet/lot. Commit the owner, one debit, cursor movement, audit explanation and outbox event together. Use database constraints and idempotency keys, not this pure function alone, to prevent concurrent overselling.
-4. Snapshot role, purchase terms, eligibility evidence and decision reason. Keep historical owners and free Realtor handoffs separate. License verification must cover the actual buying jurisdiction; a coarse DMA-only flag is sufficient here only when an authoritative verifier has established coverage for the relevant location.
-5. Enforce buyer visibility and contact disclosure with authenticated RPCs/RLS. Preserve ownership on pause/zero balance; hold unsafe delivery without reassignment on suspension or expired licensing.
-6. Dispatch an idempotent outbox only after checking current operating hours, consent, security/license status and provider permissions. A paused new-lead flow or zero remaining credits does not itself block communication for an existing owned lead. A missed call sends one queued text intent to the same paying owner; it creates no second debit or owner. Persist attempts and reconcile uncertain provider outcomes.
-7. Verify concurrent allocations, repeated/delayed webhooks, failed transactions, zero-credit transitions, cross-role permissions, replacements and historical-episode access against the real database before activating the workflow.
+1. Resolve trusted buyer identity and intended buying market; record consent/qualification evidence; validate current role, unsuspended status, registration and attested market scope. Do not interpret these declarations as a legal determination. Flag implementation-specific legal requirements before activation.
+2. Keep provider-event identity separate from buyer identity and episode ownership. Replaying an old event never becomes a new sale after 30 days. Resolve delayed events against the historical episode at receipt time. Every assignment must supply its immutable `duplicateWindowMs` snapshot; missing snapshots hold instead of falling back to today's setting. Protection is 30 elapsed days by default, anchored to original assignment, with exact expiry outside the window. Changed-market or ambiguous-identity inquiries require review without resale.
+3. In one real database transaction, lock/revalidate identity/episode, the shared market rotation and the approved funds/lot. Commit owner, debit, cursor, audit and outbox together. Overnight forms use the same immediate transaction; outgoing texts wait until opening. Use constraints/idempotency to prevent double deductions and concurrency overselling.
+4. Snapshot purchase terms and registration/authorization evidence without rewriting older records. Preserve residual prepaid value. Approval of the accounting model precedes enabling purchases or money deductions. Low/zero-balance notices are purchase links, never automatic charges; deduplicate threshold notifications in persistent state.
+5. Enforce visibility, direct-handoff permission and contact disclosure with authenticated RPCs/RLS. The paying owner and free handoff recipient are separate. A prior recipient must lose handoff access when replaced, unless separately authorized. Pause/zero balance do not sell existing assignments again; suspension/withdrawal holds unsafe delivery.
+6. Dispatch an idempotent outbox only after rechecking current hours, consent and provider permissions. Missed calls retain their owner and original charge; queued notification goes to that owner. Persist attempts and reconcile uncertain provider outcomes without sending duplicates.
+7. Record replacement evidence, original debit, reviewer/decision and any separately authorized adjustment. A request cannot credit itself; repeated approvals cannot restore the same charge twice. Distinguish credit replacement, transfer and cash refund.
+8. Verify real transactions, RLS, concurrency, provider replay, rollback, dollar/residual accounting, cross-role access, replacement decisions and handoff revocation before activation. Admin market activation/geography/time zones, phone mapping, approved copy, funded campaign budgets and optional GHL terms are configuration, not hard-coded launch-city limits.
 
-## Choices still open
-
-Launch DMA catalog/data rights, precise geography/license verification, time zones for multi-zone markets, prices/minima, number inventory and replacement procedures need configuration. Cross-market repeat inquiries and after-hours form allocation need final behavior. The initial policy uses elapsed 24-hour days, with exact expiry outside the window; confirm before activation.
-
-No real purchases, automatic charges, provider activation, live ads or migration are authorized by this local model.
+No automatic charges, provider activation, live advertising, production migration or external messages are authorized by this local model.

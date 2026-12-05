@@ -1,18 +1,16 @@
 /**
  * Pure planning rules for Richard's DMA marketplace decisions (2026-12-05).
  * This module does not allocate a lead, spend credits, verify an identity or
- * license, contact a provider, or enforce concurrent correctness. A trusted
- * database adapter must supply authoritative identity/DMA/license evidence,
+ * registration, contact a provider, or enforce concurrent correctness. A trusted
+ * database adapter must supply authoritative identity/DMA/registration evidence,
  * lock and revalidate the buyer, market cursor and wallet, and commit ownership,
  * one credit debit, cursor and outbox together. Delivery is subject to the
  * separate operating-hours, consent and provider controls at dispatch time.
  *
- * Provisional duration interpretation: 30 elapsed 24-hour days, not local
- * calendar days. Admin changes must be supplied explicitly; never use Date.now.
- * Historical assignments may carry their immutable duplicateWindowMs snapshot.
- * The live adapter MUST persist and supply that snapshot for every assignment.
- * Missing snapshots fall back to the input window for synthetic/legacy fixtures
- * only; that fallback cannot preserve historical admin-policy changes safely.
+ * Confirmed duration: 30 elapsed 24-hour days. Admin changes apply to NEW
+ * assignments only; every historical assignment requires its immutable window.
+ * This legacy integer-credit planning input is still a simulation contract.
+ * Dollar funding/residual accounting requires owner approval and a real adapter.
  */
 export const DEFAULT_DUPLICATE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -26,14 +24,21 @@ export interface BuyerInquiry {
   validContact: boolean | null
   appropriateConsent: boolean | null
 }
-export interface VerifiedMarketLicense {
+/** Self-reported declaration, not a finding of legal authorization. */
+export interface ProfessionalMarketRegistration {
   role: MarketplaceRole
-  /** Explicit coverage supplied by the license verifier; never inferred here. */
+  /** Explicitly selected market and authorization attestation. Never infer coverage. */
   dmaId: string
-  verified: boolean
-  active: boolean
-  validFromMs: number
-  expiresAtMs: number
+  authorizedToServe: boolean
+  attestedAtMs: number
+  /** null means not withdrawn; omitted/malformed values fail closed. */
+  withdrawnAtMs: number | null
+  licenseNumber: string | null
+  licenseState: string | null
+  nmlsId: string | null
+  mortgageLicensingKind: 'state_licensed' | 'federally_registered' | null
+  /** Required self-reported employer for the federal/bank declaration. */
+  federallyCharteredEmployer: string | null
 }
 export interface MarketplaceCustomer {
   id: string
@@ -41,7 +46,7 @@ export interface MarketplaceCustomer {
   paused: boolean
   suspended: boolean
   creditsByDma: Readonly<Record<string, number>>
-  licenses: readonly VerifiedMarketLicense[]
+  registrations: readonly ProfessionalMarketRegistration[]
 }
 export interface BuyerAssignment {
   id: string
@@ -52,17 +57,17 @@ export interface BuyerAssignment {
   /** Original assignment time; repeats must never replace or extend this. */
   assignedAtMs: number
   /** Immutable protection-duration snapshot; required from the future live adapter. */
-  duplicateWindowMs?: number
+  duplicateWindowMs: number
 }
 export type QualificationReason = 'qualified' | 'invalid_inquiry' | 'identity_unresolved' | 'dma_unresolved'
   | 'not_genuine_buyer' | 'genuine_buyer_unverified' | 'contact_invalid' | 'contact_unverified'
   | 'consent_missing' | 'consent_unverified'
 export type EligibilityReason = 'eligible' | 'invalid_customer' | 'suspended' | 'paused'
-  | 'license_unverified_or_inactive' | 'insufficient_dma_credits'
+  | 'registration_incomplete_or_withdrawn' | 'insufficient_dma_credits'
 export type AllocationReason = QualificationReason | 'invalid_policy' | 'invalid_history' | 'conflicting_history'
   | 'inquiry_identity_conflict' | 'historical_episode_unresolved' | 'invalid_pool' | 'cursor_unresolved' | 'no_eligible_customer'
   | 'round_robin' | 'inquiry_replay' | 'within_duplicate_window' | 'owner_unavailable'
-  | 'owner_suspended' | 'owner_license_unverified_or_inactive' | 'repeat_market_changed'
+  | 'owner_suspended' | 'owner_registration_incomplete_or_withdrawn' | 'repeat_market_changed'
 export interface MarketplaceDecision {
   status: 'allocate' | 'retain' | 'hold'
   reason: AllocationReason
@@ -102,11 +107,29 @@ export function qualifyBuyerInquiry(inquiry: BuyerInquiry): { qualified: boolean
   return { qualified: reason === 'qualified', reason }
 }
 
-function hasRelevantLicense(customer: MarketplaceCustomer, dmaId: string, nowMs: number): boolean {
-  return Array.isArray(customer.licenses) && customer.licenses.some(license => license != null
-    && license.role === customer.role && license.dmaId === dmaId && license.verified === true && license.active === true
-    && instant(license.validFromMs) && instant(license.expiresAtMs)
-    && license.validFromMs <= nowMs && nowMs < license.expiresAtMs)
+/**
+ * Registration/attestation completeness only. No routine manual verification,
+ * annual expiry or licensing-law inference. Implementation-specific legal
+ * requirements must be reviewed separately before activation.
+ */
+export function hasMarketRegistration(customer: MarketplaceCustomer, dmaId: string, nowMs: number): boolean {
+  if (!customer || !role(customer.role) || !identifier(dmaId) || !instant(nowMs)) return false
+  return Array.isArray(customer.registrations) && customer.registrations.some(registration => {
+    if (!registration || registration.role !== customer.role || registration.dmaId !== dmaId
+      || registration.authorizedToServe !== true || !instant(registration.attestedAtMs)
+      || registration.attestedAtMs > nowMs || registration.withdrawnAtMs !== null) return false
+    if (customer.role === 'realtor') return identifier(registration.licenseNumber)
+      && typeof registration.licenseState === 'string' && /^[A-Z]{2}$/.test(registration.licenseState)
+    if (typeof registration.nmlsId !== 'string' || !/^[0-9]+$/.test(registration.nmlsId)) return false
+    return (registration.mortgageLicensingKind === 'state_licensed'
+        && typeof registration.licenseState === 'string' && /^[A-Z]{2}$/.test(registration.licenseState))
+      || (registration.mortgageLicensingKind === 'federally_registered' && identifier(registration.federallyCharteredEmployer))
+  })
+}
+/** The same registration declaration is required for a free handoff, without a balance gate. */
+export function eligibilityForFreeRealtorHandoff(customer: MarketplaceCustomer, dmaId: string, nowMs: number): boolean {
+  return customerShape(customer) && customer.role === 'realtor' && !customer.suspended
+    && hasMarketRegistration(customer, dmaId, nowMs)
 }
 function customerShape(customer: MarketplaceCustomer): boolean {
   return Boolean(customer && identifier(customer.id) && role(customer.role)
@@ -118,7 +141,7 @@ export function eligibilityForNewLead(customer: MarketplaceCustomer, dmaId: stri
   if (!customerShape(customer) || !identifier(dmaId) || !instant(nowMs)) reason = 'invalid_customer'
   else if (customer.suspended) reason = 'suspended'
   else if (customer.paused) reason = 'paused'
-  else if (!hasRelevantLicense(customer, dmaId, nowMs)) reason = 'license_unverified_or_inactive'
+  else if (!hasMarketRegistration(customer, dmaId, nowMs)) reason = 'registration_incomplete_or_withdrawn'
   else {
     const credits = customer.creditsByDma && Object.hasOwn(customer.creditsByDma, dmaId) ? customer.creditsByDma[dmaId] : undefined
     if (!Number.isSafeInteger(credits) || (credits ?? 0) < 1) reason = 'insufficient_dma_credits'
@@ -129,7 +152,7 @@ export function eligibilityForNewLead(customer: MarketplaceCustomer, dmaId: stri
 export function decideMarketplaceAllocation(input: AllocationInput): MarketplaceDecision {
   const { inquiry, customers, assignments, nowMs, lastAssignedCustomerId } = input
   const windowMs = input.duplicateWindowMs ?? DEFAULT_DUPLICATE_WINDOW_MS
-  const protectionUntil = (item: BuyerAssignment): number => item.assignedAtMs + (item.duplicateWindowMs ?? windowMs)
+  const protectionUntil = (item: BuyerAssignment): number => item.assignedAtMs + item.duplicateWindowMs
   const hold = (reason: AllocationReason): MarketplaceDecision => ({ status: 'hold', reason, ownerId: null,
     assignmentId: null, debit: null, nextCursor: lastAssignedCustomerId, advanceCursor: false, delivery: 'held' })
   if (!instant(nowMs) || !Number.isSafeInteger(windowMs) || windowMs <= 0
@@ -140,7 +163,7 @@ export function decideMarketplaceAllocation(input: AllocationInput): Marketplace
   if (!Array.isArray(assignments) || assignments.some(item => !item || !identifier(item.id) || !identifier(item.inquiryId)
     || !identifier(item.canonicalBuyerId) || !identifier(item.dmaId) || !identifier(item.ownerId)
     || !instant(item.assignedAtMs) || item.assignedAtMs > nowMs
-    || (item.duplicateWindowMs !== undefined && (!Number.isSafeInteger(item.duplicateWindowMs) || (item.duplicateWindowMs ?? 0) <= 0))
+    || (!Number.isSafeInteger(item.duplicateWindowMs) || item.duplicateWindowMs <= 0)
     || !Number.isSafeInteger(protectionUntil(item)))) return hold('invalid_history')
   if (!Array.isArray(customers) || customers.some(item => !item || !identifier(item.id))
     || new Set(customers.map(item => item.id)).size !== customers.length) return hold('invalid_pool')
@@ -175,7 +198,7 @@ export function decideMarketplaceAllocation(input: AllocationInput): Marketplace
     else if (inquiry.dmaId !== protectedAssignment.dmaId) { reason = 'repeat_market_changed'; delivery = 'held' }
     else if (!owner || !customerShape(owner)) { reason = 'owner_unavailable'; delivery = 'held' }
     else if (owner.suspended) { reason = 'owner_suspended'; delivery = 'held' }
-    else if (!hasRelevantLicense(owner, protectedAssignment.dmaId, nowMs)) { reason = 'owner_license_unverified_or_inactive'; delivery = 'held' }
+    else if (!hasMarketRegistration(owner, protectedAssignment.dmaId, nowMs)) { reason = 'owner_registration_incomplete_or_withdrawn'; delivery = 'held' }
     // Paused status and zero credits do not invalidate an existing assignment.
     return { status: 'retain', reason, ownerId: protectedAssignment.ownerId, assignmentId: protectedAssignment.id,
       debit: null, nextCursor: lastAssignedCustomerId, advanceCursor: false, delivery }

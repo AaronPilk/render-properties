@@ -1,18 +1,22 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DEFAULT_DUPLICATE_WINDOW_MS, qualifyBuyerInquiry, eligibilityForNewLead, decideMarketplaceAllocation } from '../worker/marketplace/policy.ts'
+import { DEFAULT_DUPLICATE_WINDOW_MS, qualifyBuyerInquiry, hasMarketRegistration, eligibilityForFreeRealtorHandoff, eligibilityForNewLead, decideMarketplaceAllocation } from '../worker/marketplace/policy.ts'
 
 const day = 24 * 60 * 60 * 1000
 const now = Date.parse('2026-12-05T15:00:00Z')
 const dma = 'synthetic-dma-alpha'
 const inquiry = (patch = {}) => ({ id: 'inquiry-new', canonicalBuyerId: 'buyer-one', dmaId: dma, receivedAtMs: now,
   genuineBuyer: true, validContact: true, appropriateConsent: true, ...patch })
-const license = (customerRole = 'lender', patch = {}) => ({ role: customerRole, dmaId: dma, verified: true, active: true,
-  validFromMs: now - 100 * day, expiresAtMs: now + 100 * day, ...patch })
+const registration = (customerRole = 'lender', patch = {}) => ({ role: customerRole, dmaId: dma,
+  authorizedToServe: true, attestedAtMs: now - 100 * day, withdrawnAtMs: null,
+  licenseNumber: customerRole === 'realtor' ? 'synthetic-license' : null, licenseState: 'NC',
+  nmlsId: customerRole === 'lender' ? '123456' : null,
+  mortgageLicensingKind: customerRole === 'lender' ? 'state_licensed' : null,
+  federallyCharteredEmployer: null, ...patch })
 const customer = (id = 'lender-one', customerRole = 'lender', patch = {}) => ({ id, role: customerRole, paused: false,
-  suspended: false, creditsByDma: { [dma]: 1 }, licenses: [license(customerRole)], ...patch })
+  suspended: false, creditsByDma: { [dma]: 1 }, registrations: [registration(customerRole)], ...patch })
 const assignment = (patch = {}) => ({ id: 'assignment-one', inquiryId: 'inquiry-original', canonicalBuyerId: 'buyer-one',
-  dmaId: dma, ownerId: 'lender-one', assignedAtMs: now - day, ...patch })
+  dmaId: dma, ownerId: 'lender-one', assignedAtMs: now - day, duplicateWindowMs: DEFAULT_DUPLICATE_WINDOW_MS, ...patch })
 const decide = (patch = {}) => decideMarketplaceAllocation({ inquiry: inquiry(), customers: [customer()], assignments: [],
   lastAssignedCustomerId: null, nowMs: now, ...patch })
 const noCharge = (result) => { assert.equal(result.debit, null); assert.equal(result.advanceCursor, false) }
@@ -52,16 +56,41 @@ test('only a positive safe integer credit in the requested DMA funds selection',
   assert.equal(exhausted.reason, 'no_eligible_customer'); noCharge(exhausted)
 })
 
-test('paused, suspended, wrong-role, unverified, inactive and expired licenses cannot enter paid rotation', () => {
+test('paused, suspended, incomplete and withdrawn registrations cannot enter paid rotation', () => {
   const blocked = [
     customer('paused', 'lender', { paused: true }), customer('suspended', 'lender', { suspended: true }),
     customer('role', 'vendor'), customer('truthy', 'lender', { suspended: 'false' }),
-    ...[{ verified: false }, { verified: 'true' }, { active: false }, { role: 'realtor' }, { dmaId: 'synthetic-dma-beta' },
-      { expiresAtMs: now }, { validFromMs: now + 1 }, { expiresAtMs: null }].map((patch, index) => customer(`bad-${index}`, 'lender', { licenses: [license('lender', patch)] })),
+    ...[{ authorizedToServe: false }, { authorizedToServe: 'true' }, { withdrawnAtMs: now }, { role: 'realtor' },
+      { dmaId: 'synthetic-dma-beta' }, { attestedAtMs: now + 1 }, { attestedAtMs: null },
+      { withdrawnAtMs: undefined }, { nmlsId: '' }, { nmlsId: 'not-a-number' }, { mortgageLicensingKind: null },
+      { licenseState: null }, { mortgageLicensingKind: 'federally_registered', federallyCharteredEmployer: null },
+    ].map((patch, index) => customer(`bad-${index}`, 'lender', { registrations: [registration('lender', patch)] })),
   ]
   for (const row of blocked) assert.equal(eligibilityForNewLead(row, dma, now).eligible, false)
   assert.equal(decide({ customers: [...blocked, customer('agent-good', 'realtor')] }).ownerId, 'agent-good')
-  assert.equal(eligibilityForNewLead(customer('valid-now', 'lender', { licenses: [license('lender', { validFromMs: now, expiresAtMs: now + 1 })] }), dma, now).eligible, true)
+  assert.equal(eligibilityForNewLead(customer('valid-now', 'lender', { registrations: [registration('lender', { attestedAtMs: now })] }), dma, now).eligible, true)
+})
+
+test('federal MLO still supplies NMLS and employer; registrations have no routine annual verification gate', () => {
+  const federal = customer('bank-lo', 'lender', { registrations: [registration('lender', {
+    mortgageLicensingKind: 'federally_registered', federallyCharteredEmployer: 'Synthetic National Bank',
+    licenseState: null, attestedAtMs: now - 3 * 365 * day,
+  })] })
+  assert.equal(hasMarketRegistration(federal, dma, now), true)
+  assert.equal(eligibilityForNewLead(federal, dma, now).eligible, true)
+  assert.equal(hasMarketRegistration({ ...federal, registrations: [{ ...federal.registrations[0], nmlsId: null }] }, dma, now), false)
+  // Legacy verifier/expiry fields are not substitutes for the required declaration.
+  assert.equal(hasMarketRegistration(customer('old', 'lender', { registrations: [], licenses: [{ verified: true, active: true }] }), dma, now), false)
+})
+
+test('free Realtor handoffs require the same market registration, without buying credits or accepting a match', () => {
+  const free = customer('free-realtor', 'realtor', { creditsByDma: {}, paused: true })
+  assert.equal(eligibilityForFreeRealtorHandoff(free, dma, now), true)
+  for (const patch of [{ licenseNumber: null }, { licenseState: null }, { authorizedToServe: false }, { withdrawnAtMs: now }]) {
+    assert.equal(eligibilityForFreeRealtorHandoff({ ...free, registrations: [registration('realtor', patch)] }, dma, now), false)
+  }
+  assert.equal(eligibilityForFreeRealtorHandoff({ ...free, suspended: true }, dma, now), false)
+  assert.equal(eligibilityForFreeRealtorHandoff(free, 'other-market', now), false)
 })
 
 test('cross-channel repeats preserve original owner with no debit or cursor movement despite pause or zero balance', () => {
@@ -90,8 +119,8 @@ test('30-day duplicate window is anchored to original assignment and exclusive a
 })
 
 test('configurable window and old inquiry replay do not rebill while pre-assignment arrivals hold', () => {
-  assert.equal(decide({ assignments: [assignment({ assignedAtMs: now - 8 * day })], duplicateWindowMs: 7 * day }).status, 'allocate')
-  assert.equal(decide({ assignments: [assignment({ assignedAtMs: now - 8 * day })], duplicateWindowMs: 9 * day }).status, 'retain')
+  assert.equal(decide({ assignments: [assignment({ assignedAtMs: now - 8 * day, duplicateWindowMs: 7 * day })], duplicateWindowMs: 7 * day }).status, 'allocate')
+  assert.equal(decide({ assignments: [assignment({ assignedAtMs: now - 8 * day, duplicateWindowMs: 9 * day })], duplicateWindowMs: 9 * day }).status, 'retain')
   const early = decide({ assignments: [assignment()], inquiry: inquiry({ receivedAtMs: now - 2 * day }) })
   assert.equal(early.reason, 'historical_episode_unresolved'); noCharge(early)
   const replay = decide({ assignments: [assignment({ assignedAtMs: now - 90 * day })], inquiry: inquiry({ id: 'inquiry-original' }) })
@@ -159,7 +188,7 @@ test('adjacent protected episodes are legitimate and invalid historical window s
   const adjacent = assignment({ id: 'adjacent', inquiryId: 'adjacent-inquiry', ownerId: 'agent', assignedAtMs: now - day, duplicateWindowMs: 30 * day })
   const result = decide({ assignments: [first, adjacent], customers: [customer(), customer('agent', 'realtor')] })
   assert.equal(result.status, 'retain'); assert.equal(result.ownerId, 'agent'); noCharge(result)
-  for (const duplicateWindowMs of [0, -1, 0.5, NaN, Infinity, null, '30', Number.MAX_SAFE_INTEGER]) {
+  for (const duplicateWindowMs of [undefined, 0, -1, 0.5, NaN, Infinity, null, '30', Number.MAX_SAFE_INTEGER]) {
     const invalid = decide({ assignments: [assignment({ duplicateWindowMs })] })
     assert.equal(invalid.reason, 'invalid_history'); noCharge(invalid)
   }
@@ -187,11 +216,11 @@ test('explicitly purchased credits restore paid eligibility only when the custom
   assert.equal(empty.creditsByDma[dma], 0)
 })
 
-test('unsafe delivery to suspended, missing or invalid-license prior owner holds delivery without reselling', () => {
+test('unsafe delivery to suspended, missing or withdrawn-registration prior owner holds delivery without reselling', () => {
   const cases = [
     { customers: [customer('lender-one', 'lender', { suspended: true })], reason: 'owner_suspended' },
     { customers: [], reason: 'owner_unavailable' },
-    { customers: [customer('lender-one', 'lender', { licenses: [license('lender', { expiresAtMs: now })] })], reason: 'owner_license_unverified_or_inactive' },
+    { customers: [customer('lender-one', 'lender', { registrations: [registration('lender', { withdrawnAtMs: now })] })], reason: 'owner_registration_incomplete_or_withdrawn' },
   ]
   for (const { customers, reason } of cases) {
     const result = decide({ customers, assignments: [assignment()] })
