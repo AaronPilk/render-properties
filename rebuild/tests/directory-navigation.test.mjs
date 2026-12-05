@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { directoryFiltersFromSearch, directorySearch, professionalProfileHref, directoryBackHref, safeBusinessWebsite } from '../src/directory/navigation.ts'
+import { directoryGeographicQuery } from '../src/directory/geography.ts'
 
 test('directory filters survive profile navigation and only return to known member routes', () => {
   const filters = directoryFiltersFromSearch('?q=Alex+%26+Partners&city=Charlotte&state=nc&zip=28202&category=home-inspection&page=3')
@@ -20,11 +21,11 @@ test('untrusted URL filters cannot change role scope or request invalid page siz
   assert.equal(result.role, '')
   assert.equal(result.page, 1)
   assert.equal(result.state, 'NC')
-  assert.equal(directorySearch(result, 'professionals'), '?state=NC')
+  assert.equal(directorySearch(result, 'professionals'), '?state=NC&area=state')
   assert.equal(directoryFiltersFromSearch('?page=-10').page, 1)
   assert.equal(directoryFiltersFromSearch('?page=1.5').page, 1)
   assert.equal(directoryFiltersFromSearch('?page=100000000000000000').page, 1)
-  assert.equal(directorySearch({ ...result, role: 'lender', vendorCategory: 'example' }, 'vendors'), '?state=NC&category=example')
+  assert.equal(directorySearch({ ...result, role: 'lender', vendorCategory: 'example' }, 'vendors'), '?state=NC&area=state&category=example')
 })
 
 test('business website links reject executable URLs and embedded credentials', () => {
@@ -32,15 +33,17 @@ test('business website links reject executable URLs and embedded credentials', (
   assert.equal(safeBusinessWebsite('https://example.test/about?source=render'), 'https://example.test/about?source=render')
 })
 
-test('nearby searches preserve radius and ZIP while clearing conflicting city and state filters', () => {
+test('nearby search links preserve the chosen market while its RPC excludes conflicting city and state filters', () => {
   const filters = directoryFiltersFromSearch('?zip=28202&radius=100&city=Charlotte&state=NC')
   assert.equal(filters.radiusMiles, 100)
   assert.equal(filters.postalCode, '28202')
-  assert.equal(filters.city, '')
-  assert.equal(filters.state, '')
+  assert.equal(filters.city, 'Charlotte')
+  assert.equal(filters.state, 'NC')
+  assert.deepEqual(directoryGeographicQuery(filters), { city: '', state: '', postalCode: '28202', radiusMiles: 100 })
   const search = directorySearch(filters, 'professionals')
-  assert.equal(search, '?zip=28202&radius=100')
+  assert.equal(search, '?city=Charlotte&state=NC&zip=28202&radius=100&area=zip')
   const href = professionalProfileHref('member-id', 'professionals', search)
   assert.equal(directoryBackHref(href.slice(href.indexOf('?'))), `/app/directory${search}`)
   assert.equal(directoryFiltersFromSearch('?radius=99999').radiusMiles, 0)
+  assert.equal(directoryFiltersFromSearch('?area=state&state=TX&radius=100').radiusMiles, 0)
 })

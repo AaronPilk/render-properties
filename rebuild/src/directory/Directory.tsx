@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { Building2, MapPin, Search, Store, Users } from 'lucide-react'
+import { Building2, MapPin, Store, Users } from 'lucide-react'
 import { loadDirectoryProfile, loadDirectorySettings, loadVendorCategories, saveDirectorySettings, searchDirectory, type DirectoryProfile } from './data'
 import { requestMatch, respondToMatch } from '../matching/data'
 import { directoryBackHref, directoryFiltersFromSearch, directoryPath, directorySearch, emptyDirectoryFilters, professionalProfileHref, safeBusinessWebsite, type DirectoryFilters, type DirectoryMode } from './navigation'
+import { LocationPicker, LocationWelcome } from './LocationPicker'
+import { deviceLocation, directoryGeographicQuery, filtersForLocation, findDirectoryLocations, locationFromFilters, nearestDirectoryLocation, rememberLocationOffer, shouldOfferLocation, type DirectoryLocation } from './geography'
 import './directory.css'
 
 type Category = { slug: string; name: string }
@@ -12,6 +14,12 @@ type SearchState = { status: 'loading' } | { status: 'error'; message: string } 
 const roleLabel = (role: string) => role === 'lender' ? 'Loan officer' : role === 'realtor' ? 'Realtor' : role === 'vendor' ? 'Vendor' : ''
 function nameFor(profile: DirectoryProfile) { return profile.display_name || profile.company_name || 'Render professional' }
 function locationFor(profile: DirectoryProfile) { return [profile.city, profile.state_code, profile.postal_code].filter(Boolean).join(', ') }
+function locationStorage(): Storage | undefined { try { return window.sessionStorage } catch { return undefined } }
+function offerLocationWelcome(userId: string): boolean {
+  const fromProfile = document.referrer && new URL(document.referrer).pathname.startsWith('/app/professionals/')
+  const historyReturn = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward'
+  return shouldOfferLocation(userId, fromProfile || historyReturn ? '?returning=1' : window.location.search, locationStorage())
+}
 function Initials({ profile, large = false }: { profile: DirectoryProfile; large?: boolean }) {
   const initials = nameFor(profile).trim().split(/\s+/).slice(0, 2).map(part => [...part][0]).join('').toUpperCase()
   return <span className={`directory-avatar${large ? ' directory-avatar-large' : ''}`} aria-hidden="true">{initials}</span>
@@ -43,6 +51,18 @@ export function ProfessionalDirectory({ client, userId, roles, mode }: SharedPro
   const eligible = roles.some(role => ['realtor', 'lender', 'vendor', 'admin'].includes(role))
   const [filters, setFilters] = useState<DirectoryFilters>(() => directoryFiltersFromSearch(window.location.search))
   const [draft, setDraft] = useState<DirectoryFilters>(filters)
+  const [marketText, setMarketText] = useState(() => locationFromFilters(filters)?.label || '')
+  const [locationDirty, setLocationDirty] = useState(false)
+  const [welcome, setWelcome] = useState(() => eligible && offerLocationWelcome(userId))
+  const [locating, setLocating] = useState(false)
+  const [locationError, setLocationError] = useState('')
+  const locationRequest = useRef(0)
+  const locationInputId = `directory-location-${mode}`
+  useEffect(() => {
+    if (!eligible) return
+    rememberLocationOffer(userId, locationStorage())
+  }, [eligible, userId])
+  useEffect(() => () => { locationRequest.current += 1 }, [])
   const [state, setState] = useState<SearchState>({ status: 'loading' })
   const [categories, setCategories] = useState<Category[]>([])
   const [categoryError, setCategoryError] = useState(false)
@@ -50,14 +70,15 @@ export function ProfessionalDirectory({ client, userId, roles, mode }: SharedPro
   const [revision, setRevision] = useState(0)
   const resultsRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const restore = () => { const next = directoryFiltersFromSearch(window.location.search); setFilters(next); setDraft(next); setState({ status: 'loading' }) }
+    const restore = () => { locationRequest.current += 1; setLocating(false); setWelcome(false); setLocationError(''); setValidation(''); const next = directoryFiltersFromSearch(window.location.search); setFilters(next); setDraft(next); setMarketText(locationFromFilters(next)?.label || ''); setLocationDirty(false); setState({ status: 'loading' }) }
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
   }, [])
   useEffect(() => {
     if (!eligible) return
     let current = true
-    searchDirectory(client, { ...filters, radiusMiles: filters.radiusMiles || undefined, role: mode === 'vendors' ? 'vendor' : filters.role, vendorCategory: mode === 'vendors' ? filters.vendorCategory : '', pageSize: 12 }).then(
+    const geography = directoryGeographicQuery(filters)
+    searchDirectory(client, { ...filters, ...geography, radiusMiles: geography.radiusMiles, role: mode === 'vendors' ? 'vendor' : filters.role, vendorCategory: mode === 'vendors' ? filters.vendorCategory : '', pageSize: 12 }).then(
       data => { if (current) setState({ status: 'ready', ...data }) },
       failure => { if (current) setState({ status: 'error', message: failure instanceof Error && failure.message.includes('ZIP code') ? failure.message : 'Check your connection and filters, then try again.' }) },
     )
@@ -71,39 +92,79 @@ export function ProfessionalDirectory({ client, userId, roles, mode }: SharedPro
   }, [client, mode, revision, eligible])
   function changeDraft(key: keyof DirectoryFilters, value: string) { setDraft(current => ({ ...current, [key]: value })); setValidation('') }
   function apply(next: DirectoryFilters, scroll = false) {
+    locationRequest.current += 1; setLocating(false)
     const query = directorySearch(next, mode)
     const url = `${directoryPath(mode)}${query}`
     if (`${window.location.pathname}${window.location.search}` !== url) window.history.pushState(null, '', url)
-    setFilters(next); setDraft(next); setState({ status: 'loading' }); setValidation('')
+    setFilters(next); setDraft(next); setMarketText(locationFromFilters(next)?.label || ''); setLocationDirty(false); setState({ status: 'loading' }); setValidation('')
     if (scroll) { resultsRef.current?.focus({ preventScroll: true }); resultsRef.current?.scrollIntoView({ block: 'start' }) }
   }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function selectLocation(location: DirectoryLocation) {
+    locationRequest.current += 1; setLocating(false); setLocationError(''); setValidation('')
+    setDraft(current => filtersForLocation(current, location)); setMarketText(location.label); setLocationDirty(false)
+  }
+  function dismissWelcome(focusPicker = false) {
+    locationRequest.current += 1; setLocating(false); setWelcome(false)
+    if (focusPicker) window.setTimeout(() => document.getElementById(locationInputId)?.focus(), 0)
+  }
+  async function useCurrentLocation() {
+    if (locating) return
+    const request = ++locationRequest.current
+    setLocating(true); setLocationError(''); setValidation('')
+    try {
+      const coordinates = await deviceLocation(navigator.geolocation)
+      if (request !== locationRequest.current) return
+      const location = await nearestDirectoryLocation(client, coordinates.latitude, coordinates.longitude)
+      if (request !== locationRequest.current) return
+      const next = filtersForLocation(draft, location)
+      setWelcome(false); setLocationDirty(false); apply(next)
+    } catch (failure) { if (request === locationRequest.current) setLocationError(failure instanceof Error ? failure.message : 'Choose a city or ZIP code to continue.') }
+    finally { if (request === locationRequest.current) setLocating(false) }
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (draft.state && !/^[A-Z]{2}$/.test(draft.state.trim())) { setValidation('Enter a two-letter state abbreviation, such as NC.'); return }
-    if (draft.postalCode && !/^\d{5}(-\d{4})?$/.test(draft.postalCode.trim())) { setValidation('Enter a five-digit ZIP code or ZIP+4.'); return }
-    if (draft.radiusMiles && !draft.postalCode.trim()) { setValidation('Enter a ZIP code to search nearby.'); return }
-    apply({ ...draft, page: 1 })
+    const request = ++locationRequest.current
+    setLocating(false)
+    let next = { ...draft, page: 1 }
+    if (locationDirty && marketText.trim()) {
+      try {
+        const options = await findDirectoryLocations(client, marketText)
+        if (request !== locationRequest.current) return
+        if (options.length !== 1) { setValidation('Choose a matching city, state or ZIP from the location suggestions.'); document.getElementById(locationInputId)?.focus(); return }
+        next = filtersForLocation(next, options[0])
+      } catch (failure) { if (request === locationRequest.current) setValidation(failure instanceof Error ? failure.message : 'Choose a location from the suggestions.'); return }
+    }
+    if (next.radiusMiles && !next.postalCode.trim()) { setValidation('Choose a city or ZIP code to search nearby.'); return }
+    apply(next)
   }
   const activeFilters = Boolean(filters.query || filters.role || filters.city || filters.state || filters.postalCode || filters.vendorCategory || filters.radiusMiles)
   const search = directorySearch(filters, mode)
   const vendor = mode === 'vendors'
   if (!eligible) return <div className="directory-empty"><h2>Professional access is needed</h2><p>The directory is available to approved realtors, loan officers and vendors. You can request a professional role or check its review status from your profile.</p><a className="directory-button" href="/app/profile">Go to your profile</a></div>
   return <section className="directory-view" aria-label={vendor ? 'Vendor directory' : 'Professional directory'}>
-    <div className="directory-intro"><div><h2>{vendor ? 'Find the right service provider.' : 'Find your next professional connection.'}</h2><p>{vendor ? 'Browse vendors by service, company and location, then open their profile to learn more.' : 'Search realtors, loan officers and vendors. View their experience and connect with eligible professionals.'}</p></div><a className="directory-text-link" href="/app/profile">Manage your listing</a></div>
-    <form className="directory-search" onSubmit={submit} role="search" aria-label={vendor ? 'Search vendors' : 'Search professionals'}>
-      <div className="directory-search-primary"><label className="directory-query">Name or company<span><Search size={19} aria-hidden="true"/><input type="search" name="q" maxLength={100} placeholder={vendor ? 'Search vendors or companies' : 'Search people or companies'} value={draft.query} onChange={event => changeDraft('query', event.target.value)} /></span></label>
-        {vendor ? <label>Service category<select name="category" value={draft.vendorCategory} onChange={event => changeDraft('vendorCategory', event.target.value)}><option value="">All categories</option>{categories.map(category => <option key={category.slug} value={category.slug}>{category.name}</option>)}</select></label> : <label>Professional role<select name="role" value={draft.role} onChange={event => changeDraft('role', event.target.value)}><option value="">All professionals</option><option value="realtor">Realtors</option><option value="lender">Loan officers</option><option value="vendor">Vendors</option></select></label>}
+    <div className="directory-intro"><div><h2>{vendor ? 'Find the right service provider.' : 'Find your next professional connection.'}</h2><p>{vendor ? 'Find services in your area or choose another market. Explore profiles to see what each vendor offers.' : 'Start with your area, explore another market, and meet the people who work there.'}</p></div><a className="directory-text-link" href="/app/profile">Manage your listing</a></div>
+    <LocationWelcome open={welcome} busy={locating} error={locationError} onLocate={useCurrentLocation} onChoose={() => dismissWelcome(true)} onDismiss={() => dismissWelcome()}/>
+    <form className="directory-search directory-search-geography" onSubmit={submit} role="search" aria-label={vendor ? 'Search vendors' : 'Search professionals'}>
+      <LocationPicker client={client} inputId={locationInputId} value={marketText} locating={locating} onCurrentLocation={useCurrentLocation} onSelect={selectLocation} onChange={value => {
+        locationRequest.current += 1; setLocating(false); setMarketText(value); setLocationDirty(Boolean(value.trim())); setValidation(''); setLocationError('')
+        if (!value.trim()) setDraft(current => ({ ...current, city: '', state: '', postalCode: '', locationKind: '', locationLabel: '', radiusMiles: 0 }))
+      }}/>
+      <div className="directory-market-filters">
+        {vendor ? <label>Service category<select name="category" value={draft.vendorCategory} onChange={event => changeDraft('vendorCategory', event.target.value)}><option value="">All categories</option>{categories.map(category => <option key={category.slug} value={category.slug}>{category.name}</option>)}</select></label> : <label>Who are you looking for?<select name="role" value={draft.role} onChange={event => changeDraft('role', event.target.value)}><option value="">All professionals</option><option value="realtor">Realtors</option><option value="lender">Loan officers</option><option value="vendor">Vendors</option></select></label>}
+        <label>Search area<select name="radius" disabled={locationDirty || !marketText || draft.locationKind === 'state'} value={draft.radiusMiles} onChange={event => setDraft(current => ({ ...current, radiusMiles: Number(event.target.value) }))}><option value={0}>{draft.locationKind === 'state' ? 'Entire state' : draft.locationKind === 'city' ? 'This city only' : 'This ZIP only'}</option>{[10,25,50,100,250,500].map(radius => <option key={radius} value={radius}>Within {radius} miles</option>)}</select></label>
+        <button className="directory-button" type="submit">Find {vendor ? 'vendors' : 'professionals'}</button>
       </div>
-      <div className="directory-search-location"><label>City<input name="city" disabled={draft.radiusMiles > 0} autoComplete="address-level2" placeholder="Any city" maxLength={100} value={draft.city} onChange={event => changeDraft('city', event.target.value)} /></label><label>State<input name="state" disabled={draft.radiusMiles > 0} autoComplete="address-level1" placeholder="e.g. NC" maxLength={2} value={draft.state} onChange={event => changeDraft('state', event.target.value.toUpperCase())} /></label><label>ZIP code<input name="zip" autoComplete="postal-code" inputMode="numeric" placeholder="Any ZIP code" maxLength={10} value={draft.postalCode} onChange={event => changeDraft('postalCode', event.target.value)} /></label><button className="directory-button" type="submit">Search</button><button className="directory-button directory-button-secondary" type="button" onClick={() => apply({ ...emptyDirectoryFilters })}>Clear</button></div>
-      <div className="directory-nearby"><label>Distance from ZIP<select name="radius" value={draft.radiusMiles} onChange={event => { const radiusMiles = Number(event.target.value); setDraft(current => ({ ...current, radiusMiles, ...(radiusMiles ? { city: '', state: '' } : {}) })); setValidation('') }}><option value={0}>Exact ZIP only</option>{[10,25,50,100,250,500].map(radius => <option key={radius} value={radius}>Within {radius} miles</option>)}</select></label><p>{draft.radiusMiles ? 'Nearby search replaces city and state filters. Distances are approximate. Profiles need a supported ZIP code for nearby search.' : 'Leave ZIP blank to search any location, or choose a distance to find nearby professionals.'}</p></div>
-      {categoryError && <p className="directory-error" role="alert">Service categories couldn’t load. You can still search by name and location. <button className="directory-inline-button" type="button" onClick={() => setRevision(value => value + 1)}>Retry categories</button></p>}
+      <div className="directory-search-secondary"><details open={filters.query ? true : undefined}><summary>Search by name or company</summary><label>Name or company<input type="search" name="q" maxLength={100} placeholder="Optional name or company" value={draft.query} onChange={event => changeDraft('query', event.target.value)}/></label></details><button className="directory-inline-button" type="button" onClick={() => { locationRequest.current += 1; setLocating(false); setLocationError(''); apply({ ...emptyDirectoryFilters }) }}>Clear filters</button></div>
+      {draft.radiusMiles > 0 && <p className="directory-location-note">Distances are approximate. Nearby searches include profiles with a supported ZIP code.</p>}
+      {categoryError && <p className="directory-error" role="alert">Service categories couldn’t load. You can still search by location. <button className="directory-inline-button" type="button" onClick={() => setRevision(value => value + 1)}>Retry categories</button></p>}
+      {!welcome && locationError && <p className="directory-error" role="alert">{locationError}</p>}
       {validation && <p className="directory-error" role="alert">{validation}</p>}
     </form>
     <div className="directory-results" ref={resultsRef} tabIndex={-1} aria-busy={state.status === 'loading'}>
       <div className="directory-results-heading"><h3 aria-live="polite">{state.status === 'ready' ? `${state.total.toLocaleString()} ${vendor ? state.total === 1 ? 'vendor' : 'vendors' : state.total === 1 ? 'professional' : 'professionals'}` : 'Directory results'}</h3><span>{filters.radiusMiles ? 'Nearest first' : 'Alphabetical by name'}</span></div>
       {state.status === 'loading' && <div className="directory-loading" role="status">Searching the directory…</div>}
       {state.status === 'error' && <div className="directory-empty"><h3>We couldn’t complete this search</h3><p role="alert">{state.message}</p><button className="directory-button" type="button" onClick={() => { setState({ status: 'loading' }); setRevision(value => value + 1) }}>Try again</button></div>}
-      {state.status === 'ready' && (state.items.length === 0 ? <div className="directory-empty">{vendor ? <Store size={30} aria-hidden="true"/> : <Users size={30} aria-hidden="true"/>}<h3>{state.total > 0 ? 'No profiles on this page' : activeFilters ? 'No profiles match these filters' : 'No published profiles yet'}</h3><p>{state.total > 0 ? 'The results have changed. Return to the first page to see matching profiles.' : activeFilters ? 'Try another name or company, or clear a location filter to broaden your search.' : 'Professionals appear here after they publish their directory profile. You can manage yours from Profile.'}</p>{state.total > 0 ? <button className="directory-button" type="button" onClick={() => apply({ ...filters, page: 1 })}>First page</button> : activeFilters ? <button className="directory-button" type="button" onClick={() => apply({ ...emptyDirectoryFilters })}>Show all {vendor ? 'vendors' : 'professionals'}</button> : <a className="directory-button" href="/app/profile">Manage your profile</a>}</div> : <>
+      {state.status === 'ready' && (state.items.length === 0 ? <div className="directory-empty">{vendor ? <Store size={30} aria-hidden="true"/> : <Users size={30} aria-hidden="true"/>}<h3>{state.total > 0 ? 'No profiles on this page' : activeFilters ? 'No profiles match these filters' : 'No published profiles yet'}</h3><p>{state.total > 0 ? 'The results have changed. Return to the first page to see matching profiles.' : activeFilters ? 'Try a wider area, another city or state, or show all professionals.' : 'Professionals appear here after they publish their directory profile. You can manage yours from Profile.'}</p>{state.total > 0 ? <button className="directory-button" type="button" onClick={() => apply({ ...filters, page: 1 })}>First page</button> : activeFilters ? <button className="directory-button" type="button" onClick={() => apply({ ...emptyDirectoryFilters })}>Show all {vendor ? 'vendors' : 'professionals'}</button> : <a className="directory-button" href="/app/profile">Manage your profile</a>}</div> : <>
         <ul className="directory-grid">{state.items.map(profile => <li key={profile.user_id} className="directory-card"><div className="directory-card-person"><Initials profile={profile}/><div><h3><a href={professionalProfileHref(profile.user_id, mode, search)}>{nameFor(profile)}</a></h3><RoleTags profile={profile}/></div></div><div className="directory-card-body">{profile.company_name && <p className="directory-meta"><Building2 size={16} aria-hidden="true"/><span>{profile.company_name}</span></p>}{locationFor(profile) && <p className="directory-meta"><MapPin size={16} aria-hidden="true"/><span>{locationFor(profile)}</span></p>}{profile.distance_miles != null && <p className="directory-distance">About {profile.distance_miles.toLocaleString(undefined, { maximumFractionDigits: 1 })} miles away</p>}<p className="directory-card-bio">{profile.bio || profile.services_description || 'Open this profile to see their professional details.'}</p></div><div className="directory-card-footer"><a className="directory-button directory-button-secondary" href={professionalProfileHref(profile.user_id, mode, search)}>View profile<span className="visually-hidden"> for {nameFor(profile)}</span></a>{profile.user_id === userId ? <span>Your profile</span> : profile.connection_status === 'accepted' ? <span className="directory-connection-status">Connected</span> : profile.connection_status === 'pending' ? <span>{profile.connection_direction === 'received' ? 'Request received' : 'Request sent'}</span> : null}</div></li>)}</ul>
         <nav className="directory-pagination" aria-label="Directory result pages"><button className="directory-button directory-button-secondary" type="button" disabled={state.page <= 1} onClick={() => apply({ ...filters, page: state.page - 1 }, true)}>Previous</button><span>Page {state.page} of {Math.max(1, Math.ceil(state.total / state.pageSize))}</span><button className="directory-button directory-button-secondary" type="button" disabled={state.page * state.pageSize >= state.total} onClick={() => apply({ ...filters, page: state.page + 1 }, true)}>Next</button></nav>
       </>)}

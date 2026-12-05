@@ -3,19 +3,26 @@ import { applySeo, publicPaths, seoResource, type SeoConfig } from './seo.ts'
 import { intakeDependencies, secureResponse, type RuntimeSecrets } from './runtime.ts'
 import { stripeWebhook } from './billing/stripe-webhook.ts'
 import { billingRuntime, runIntegrationJobs } from './jobs.ts'
+import { dispatchPush, pushConfig, type PushEnvironment } from './push/dispatch.ts'
 
 /** Public pages and the member workspace share a deployment, not a UI shell. */
 export default {
-  async scheduled(_controller, env, ctx) {
-    ctx.waitUntil(runIntegrationJobs(env).then(result => { console.log(JSON.stringify({ event: 'integration_jobs', ...result })) }))
+  async scheduled(controller, env, ctx) {
+    // Separate invocations keep push bursts within their own connection/subrequest budget.
+    if (controller.cron === '* * * * *') {
+      ctx.waitUntil(dispatchPush(env as Env & PushEnvironment).then(result => { console.log(JSON.stringify({ event: 'push_dispatch', ...result })) }).catch(() => { console.error('Push dispatch unavailable') }))
+    } else if (controller.cron === '*/5 * * * *') {
+      ctx.waitUntil(runIntegrationJobs(env).then(result => { console.log(JSON.stringify({ event: 'integration_jobs', ...result })) }).catch(() => { console.error('Integration jobs unavailable') }))
+    }
   },
   async fetch(request, env) {
     const url = new URL(request.url)
-    const config = env as Env & RuntimeSecrets
+    const config = env as Env & RuntimeSecrets & PushEnvironment
     const finish = (response: Response) => secureResponse(response, request, env.SUPABASE_URL)
     if (url.pathname === '/api/health') return finish(request.method === 'GET' || request.method === 'HEAD'
       ? new Response(request.method === 'HEAD' ? null : JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } })
       : new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } }))
+    if (url.pathname === '/api/push/config') return finish(request.method === 'GET' ? Response.json(pushConfig(config)) : new Response(null, { status: 405, headers: { Allow: 'GET' } }))
     if (url.pathname === '/api/inquiries/config') return finish(request.method === 'GET' ? inquiryConfig(intakeDependencies(config), config.TURNSTILE_SITE_KEY) : new Response(null, { status: 405, headers: { Allow: 'GET' } }))
     if (url.pathname === '/api/inquiries') return finish(await submitInquiry(request, intakeDependencies(config)))
     if (url.pathname === '/api/webhooks/stripe') return finish(await stripeWebhook(request, billingRuntime(config)?.webhook))

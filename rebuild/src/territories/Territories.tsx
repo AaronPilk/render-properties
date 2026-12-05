@@ -6,10 +6,11 @@ import { ProfessionalSelect } from '../admin/professional-search/ProfessionalSel
 import { createTerritory, grantTerritory, loadMemberTerritories, loadTerritories, loadTerritoryGrants, revokeTerritory } from './data'
 import type { MemberTerritory, Territory, TerritoryGrant } from './data'
 import './territories.css'
+import { TerritoryPrograms } from './TerritoryPrograms'
 
 type Load<T> = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; value: T }
 function time(value: string) { const d = new Date(value); return Number.isNaN(d.getTime()) ? 'Unavailable' : new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(d) + ' UTC' }
-const description = 'Territory grants are recorded manually. They do not charge anyone or automatically route leads.'
+const description = 'Your territory grants define ZIP coverage and dates. Routing follows the administrator’s active policy; recording a grant does not collect a payment.'
 
 export function MemberTerritories({ client }: { client: SupabaseClient }) {
   const [state, setState] = useState<Load<MemberTerritory[]>>({ kind: 'loading' })
@@ -60,7 +61,7 @@ export function AdminTerritories({ client }: { client: SupabaseClient }) {
   }
   return <section className="territories" aria-labelledby="admin-territories-title"><p className="territories-eyebrow">ADMINISTRATION</p><h2 id="admin-territories-title">Territories</h2><p>{description}</p><p>Exclusive territories prevent overlapping grants to different lenders. Overlapping grants to the same lender are also rejected. Adjacent time periods are allowed. All grant dates and times below are UTC.</p>
     {territories.kind === 'error' || lenders.kind === 'error' ? <><p role="alert">Couldn’t load territory options.</p><button type="button" onClick={() => { setTerritories({kind:'loading'}); setLenders({kind:'loading'}); setVersion(n => n + 1) }}>Try again</button></> : null}
-    <h3>Create a territory</h3><form className="territory-form" onSubmit={create}>
+    <TerritoryPrograms client={client} onChanged={() => setVersion(n => n + 1)} /><h3>Create a territory</h3><form className="territory-form" onSubmit={create}>
       <label>ZIP code<input inputMode="numeric" pattern="[0-9]{5}" maxLength={5} value={postal} onChange={e => setPostal(e.target.value)} required disabled={busy} /></label>
       <label>Territory name<input maxLength={120} value={name} onChange={e => setName(e.target.value)} required disabled={busy} /></label>
       <label className="territory-checkbox"><input type="checkbox" checked={exclusive} onChange={e => setExclusive(e.target.checked)} disabled={busy} /> Exclusive</label>
@@ -102,7 +103,7 @@ function TerritoryGrants({ client, territory, lenders }: { client: SupabaseClien
     catch { setFeedback({type:'error',message:'Couldn’t revoke this grant. Please try again.'}) }
     finally { setBusy(false) }
   }
-  return <div className="territory-detail"><h4>Recorded grants</h4><p>Showing up to 100 recent grants.</p><p>Showing up to 100 recent grants.</p>
+  return <div className="territory-detail"><h4>Recorded grants</h4><p>Showing up to 100 recent grants.</p>
     {state.kind === 'loading' && <p role="status">Loading grants…</p>}
     {state.kind === 'error' && <><p role="alert">Couldn’t load grants.</p><button type="button" onClick={() => { setState({kind:'loading'}); setRevision(n => n + 1) }}>Try again</button></>}
     {state.kind === 'ready' && state.value.length === 0 && <p>No grants recorded for this territory.</p>}

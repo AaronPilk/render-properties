@@ -6,6 +6,7 @@ import { ProfessionalSelect } from '../professional-search/ProfessionalSelect'
 import { allocateLead, loadAllocation } from './data'
 import type { Allocation, AllocationAudit } from './data'
 import './lead-allocation.css'
+import { TerritoryRoute } from '../../territories/TerritoryPrograms'
 
 type Options = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; leads: AdminLead[]; lenders: Professional[] }
 type Detail = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; allocation: Allocation | null; audit: AllocationAudit[] }
@@ -56,7 +57,7 @@ export function LeadAllocation({ client }: { client: SupabaseClient }) {
       {leadId && detail.kind === 'loading' && <p role="status">Loading ownership…</p>}
       {leadId && detail.kind === 'error' && <><p role="alert">Couldn’t load ownership for this lead.</p><button type="button" onClick={() => { setDetail({ kind: 'loading' }); setRevision(value => value + 1) }}>Try again</button></>}
       {leadId && detail.kind === 'ready' && <>
-        <div className="lead-allocation-current"><h3>Current ownership</h3><p>{detail.allocation ? `Lender: ${detail.allocation.lender_name}` : 'No lender allocated.'}</p>{detail.allocation && <p>{detail.allocation.realtor_id ? `Realtor: ${detail.allocation.realtor_name || 'Assigned realtor'}` : 'No realtor assigned.'}</p>}</div>
+        <TerritoryRoute key={`${leadId}-${revision}`} client={client} leadId={leadId} onRouted={() => { setDetail({kind: 'loading'}); setRevision(value => value + 1) }} /><div className="lead-allocation-current"><h3>Current ownership</h3><p>{detail.allocation ? `Lender: ${detail.allocation.lender_name}` : 'No lender allocated.'}</p>{detail.allocation && <p>{detail.allocation.realtor_id ? `Realtor: ${detail.allocation.realtor_name || 'Assigned realtor'}` : 'No realtor assigned.'}</p>}</div>
         <form onSubmit={submit}>
           <ProfessionalSelect client={client} value={lenderId} onChange={setLenderId} fallback={options.lenders} role="lender" label="Lender" disabled={busy} required />
           {detail.allocation && lenderId && lenderId !== detail.allocation.lender_id && <p className="lead-allocation-warning">This will change the lender and remove the existing realtor assignment.</p>}

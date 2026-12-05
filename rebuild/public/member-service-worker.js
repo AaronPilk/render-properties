@@ -32,3 +32,20 @@ self.addEventListener('fetch', event => {
     return (await cache.match(new URL(OFFLINE_PATH, self.location.origin).href)) || Response.error()
   }))
 })
+
+// Payload content is deliberately ignored: lock-screen notifications contain no customer information.
+self.addEventListener('push', event => {
+  event.waitUntil(self.registration.showNotification('Render Properties', {
+    body: 'You have a new update. Open Render to view it.',
+    icon: '/pwa/apple-touch-icon.png',
+    tag: 'render-update',
+    data: { route: '/app/notifications' },
+  }))
+})
+self.addEventListener('notificationclick', event => {
+  event.notification.close()
+  event.waitUntil((async () => {
+    const target = new URL('/app/notifications', self.location.origin).href
+    return self.clients.openWindow(target)
+  })())
+})

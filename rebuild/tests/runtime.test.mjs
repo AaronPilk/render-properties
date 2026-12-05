@@ -73,3 +73,22 @@ test('each server adapter sends an opaque secret as apikey only', async () => {
   assert.equal(calls.length, 4)
   for (const call of calls) { assert.equal(call.headers.get('apikey'), secret); assert.equal(call.headers.has('authorization'), false); assert.equal(call.redirect, 'error') }
 })
+
+
+test('location permission is restricted to the member app and push configuration is public-only', async () => {
+  for (const path of ['/app', '/app/', '/app/directory']) {
+    const response = secureResponse(new Response(''), new Request(`https://preview.example${path}`), env.SUPABASE_URL)
+    assert.equal(response.headers.get('Permissions-Policy'), 'camera=(), microphone=(), geolocation=(self)')
+  }
+  for (const path of ['/', '/app-other', '/api/push/config']) {
+    const response = secureResponse(new Response(''), new Request(`https://preview.example${path}`), env.SUPABASE_URL)
+    assert.equal(response.headers.get('Permissions-Policy'), 'camera=(), microphone=(), geolocation=()')
+  }
+  const disabled = await worker.fetch(new Request('https://preview.example/api/push/config'), env)
+  assert.deepEqual(await disabled.json(), { enabled: false })
+  assert.equal(disabled.headers.get('Cache-Control'), 'no-store')
+  const response = await worker.fetch(new Request('https://preview.example/api/push/config'), { ...env, PUSH_ENABLED: 'true', VAPID_PUBLIC_KEY: 'B' + 'A'.repeat(86), VAPID_PRIVATE_KEY: 'a'.repeat(43), VAPID_SUBJECT: 'https://preview.example' })
+  assert.deepEqual(await response.json(), { enabled: true, publicKey: 'B' + 'A'.repeat(86) })
+  const rejected = await worker.fetch(new Request('https://preview.example/api/push/config', { method: 'POST' }), env)
+  assert.equal(rejected.status, 405)
+})

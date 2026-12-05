@@ -33,8 +33,9 @@ export function secureResponse(response: Response, request: Request, backendUrl?
   headers.set('X-Content-Type-Options', 'nosniff')
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
   headers.set('X-Frame-Options', 'DENY')
-  headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
   const url = new URL(request.url)
+  const memberPage = url.pathname === '/app' || url.pathname.startsWith('/app/')
+  headers.set('Permissions-Policy', `camera=(), microphone=(), geolocation=${memberPage ? '(self)' : '()'}`)
   if (url.protocol === 'https:') headers.set('Strict-Transport-Security', 'max-age=31536000')
   if (url.pathname.startsWith('/app') || url.pathname.startsWith('/api/')) {
     headers.set('Cache-Control', 'no-store')

@@ -19,3 +19,6 @@
 node_modules/
 .venv/
 __pycache__/
+
+# Supabase CLI workspace cache.
+/supabase/.temp/

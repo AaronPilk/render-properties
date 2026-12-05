@@ -1,0 +1,23 @@
+begin;
+insert into auth.users(id,email) values('c2000000-0000-4000-8000-000000000001','quota@example.test');
+insert into public.user_roles(user_id,role) values('c2000000-0000-4000-8000-000000000001','lender');
+insert into public.member_contacts(owner_id,name,email,source) select 'c2000000-0000-4000-8000-000000000001','Quota '||n,'quota-'||n||'@example.test','csv' from generate_series(1,4999)n;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','c2000000-0000-4000-8000-000000000001',true);
+do $$ declare person uuid; begin
+ begin perform public.import_member_contacts('[{"name":"Limit One","email":"limit-one@example.test"},{"name":"Limit Two","email":"limit-two@example.test"}]','manual'); raise exception 'batch exceeded contact quota'; exception when invalid_parameter_value then null; end;
+ if (select count(*) from public.member_contacts)<>4999 then raise exception 'failed batch left partial rows'; end if;
+ perform public.import_member_contacts('[{"name":"Limit One","email":"limit-one@example.test"}]','manual');
+ if (public.list_member_contacts()->>'total')::int<>5000 then raise exception 'exact quota boundary failed'; end if;
+ if (public.import_member_contacts('[{"name":"Duplicate","email":"limit-one@example.test"}]','csv')->>'skipped')::int<>1 then raise exception 'duplicate at quota not skipped'; end if;
+ begin perform public.import_member_contacts('[{"name":"Overflow","email":"overflow@example.test"}]','manual'); raise exception 'account quota bypass'; exception when invalid_parameter_value then null; end;
+ select id into person from public.member_contacts where email='limit-one@example.test';
+ for n in 1..100 loop perform public.create_contact_invitation(person); end loop;
+ begin perform public.create_contact_invitation(person); raise exception 'invitation quota bypass'; exception when invalid_parameter_value then null; end;
+ perform public.delete_member_contacts(array[person]);
+ perform public.import_member_contacts('[{"name":"Recreated Contact","email":"limit-one@example.test"}]','manual');
+ select id into person from public.member_contacts where email='limit-one@example.test';
+ begin perform public.create_contact_invitation(person); raise exception 'delete/reimport reset invitation quota'; exception when invalid_parameter_value then null; end;
+ begin perform * from render_contacts_private.invitation_issuances; raise exception 'private issuance history exposed'; exception when insufficient_privilege then null; end;
+end $$;
+rollback;
