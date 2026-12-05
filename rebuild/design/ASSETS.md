@@ -95,3 +95,11 @@ The round-two note above is inaccurate: `render-mark-color.webp`, `render-mark-l
 - `render-logo-mark-light.webp` / `render-logo-mark-dark.webp` (128 × 128): the square R mark alone (mobile workspace header, phone mockup).
 - `render-logo-icon-64.png`: the mark on its original navy tile, used as the public favicon.
 - The old `render-mark*` files are kept in place (still in the Worker allowlist; the PWA manifest is untouched).
+
+## Round three Codex integration
+
+- Added all 83 photo variants and logo files listed in `CODEX-UIUX-ROUND3-REPORT.md` to the curated Worker image allowlist. This does not enable indexing; the production opt-in gates are unchanged.
+- Replaced `public/pwa/render-icon-192.png`, `render-icon-512.png`, and `apple-touch-icon.png` (180 px) with the owner's white/orange mark on its original `#184586` navy background. Existing manifest, Apple touch icon link, notification icon path and service-worker behavior remain unchanged.
+- Icons are deterministic resized derivatives of the original owner's raster file: a 94 × 94 crop at (0, 0), centered at 54% of each square output's width. No generated reinterpretation or redrawing was used. The original source file is unchanged. It is a small raster source, so the 512 px derivative is upscaled; a vector master would improve large-size sharpness.
+- All three PNGs are opaque and dimension-checked. Their visible logo pixels remain inside the centered 40%-radius maskable safe circle; measured maximum radius is below 33.5% at each output size. The operating system applies the final icon shape.
+- Photo selection remains subject to Aaron's approval before merge or publication to the shared testing site.
