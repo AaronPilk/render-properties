@@ -47,7 +47,7 @@ export function AdminWorkspace() {
   return <div className="admin-shell">
     <a className="skip-link" href="#admin-main">Skip to admin dashboard</a>
     <header className="admin-header">
-      <a className="admin-brand" href="/app/" aria-label="Render workspace"><img src="/media/render-mark.webp" alt="" /><span>Render</span></a>
+      <a className="admin-brand" href="/app/" aria-label="Render workspace"><img src="/media/render-mark-light.webp" alt="" /><span>Render</span></a>
       <span className="admin-header-label"><ShieldCheck size={16} /> Admin</span>
       <a className="admin-back" href="/app/"><ArrowLeft size={16}/> <span>Workspace</span></a>
       <button className="admin-signout" onClick={async () => { const result = await auth.signOut(); if (!result.ok) setSignOutError(result.message) }}><LogOut size={16}/> Sign out</button>

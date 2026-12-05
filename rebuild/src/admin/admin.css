@@ -83,3 +83,33 @@
   .admin-jump { top: 76px; width: auto; }
 }
 .admin-shell .admin-group > * { max-width: none; margin-left: 0; margin-right: 0; }
+
+/* Round two finish: calmer chrome, smaller radii, orange for state, and a
+   two-column layout on wide screens so the long admin page reads in pairs
+   instead of one tall stack. Territories keeps the full width. */
+.admin-header { border-radius: 12px; }
+.admin-brand img { border-radius: 0; }
+.admin-back, .admin-signout, .admin-refresh, .admin-state button, .admin-mfa-button { border-radius: 10px; }
+.admin-card { border-radius: 14px; }
+.admin-heading p, .admin-section-heading p { color: #b35600; font-weight: 700; }
+.admin-section-heading > span, .admin-leads li > span { border-radius: 6px; }
+.admin-jump { border-radius: 14px; }
+.admin-jump a { border-radius: 10px; }
+.admin-jump a:focus-visible { outline-offset: -2px; }
+.admin-stats article > span svg { color: var(--rp-orange); }
+.admin-stats strong { color: var(--rp-navy); }
+.admin-empty svg, .admin-state svg, .admin-mfa > svg { color: var(--rp-orange); }
+.admin-group-title { display: flex; align-items: center; gap: 12px; }
+.admin-group-title::before { content: ""; width: 4px; height: 24px; border-radius: 2px; background: var(--rp-orange); }
+.admin-mfa input, .admin-mfa select { border-radius: 10px; }
+.admin-mfa input:focus, .admin-mfa select:focus { border-color: var(--rp-orange); outline: none; box-shadow: 0 0 0 3px rgba(247,148,50,.25); }
+.admin-error { border-radius: 0 10px 10px 0; border-left: 3px solid #c2412d; font-weight: 600; }
+@media (min-width: 1180px) {
+  .admin-group:not(#admin-overview) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .admin-group:not(#admin-overview) > .admin-group-title, .admin-group > .territories { grid-column: 1 / -1; }
+  .admin-shell .admin-group:not(#admin-overview) > * + *:not(.admin-group-title) { margin-top: 0; }
+}
+@media (max-width: 640px) {
+  .admin-header { border-radius: 14px; }
+  .admin-group-title { font-size: 22px; }
+}

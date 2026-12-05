@@ -21,7 +21,7 @@
 .auth-brand-secondary { color: #5b6b81; font-weight: 500; }
 .auth-card {
   width: 100%; padding: clamp(1.5rem, 5vw, 2.75rem); border: 1px solid #ffffff;
-  border-radius: 2rem; color: #172f4b; background: #fff;
+  border-radius: 14px; color: #172f4b; background: #fff;
   box-shadow: 0 2px 4px #0b234014, 0 20px 50px #0b234029, 0 50px 110px #0b234024;
 }
 .auth-eyebrow { margin: 0 0 .7rem; color: #174b86; font-size: .72rem; font-weight: 800; letter-spacing: .1em; }

@@ -6,7 +6,7 @@
 .messages-refresh { background: #fff; border: 1px solid #cfdde7; color: #174b86; }
 .messages-button { background: #174b86; color: #fff; }
 .messages-refresh:disabled, .messages-button:disabled { opacity: .55; cursor: not-allowed; }
-.messages-layout, .messages-empty { background: #ffffffed; border: 1px solid #fff; border-radius: 22px; box-shadow: 0 10px 30px #173a5b10, inset 0 1px #fff; }
+.messages-layout, .messages-empty { background: #ffffffed; border: 1px solid #fff; border-radius: 14px; box-shadow: 0 10px 30px #173a5b10, inset 0 1px #fff; }
 .messages-layout { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr); min-height: 420px; overflow: hidden; }
 .messages-conversations { padding: 12px; border-right: 1px solid #e7eef3; }
 .messages-conversations button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; text-align: left; border-radius: 13px; padding: 9px; background: transparent; color: #2e5269; font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }

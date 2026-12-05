@@ -4,13 +4,14 @@ Updated December 4, 2026.
 
 ## Design and content
 
-The public website follows the owner's RendProp reference: immersive property photographs, floating glass navigation, rounded surfaces, blue/white/orange branding, and spacious typography. It uses Render Properties' own product model and copy, not RendProp's imagery product, pricing or testimonials. The public website and authenticated member application remain separate.
+Round two (December 4, 2026): photo-led and editorial. One floating glass navigation bar with an unboxed logo, full-bleed connection imagery with white type, hairline rules instead of gray boxes, small radii (8 to 14px), orange as the action and accent color (`#b35600` for small orange text on white), and scroll motion that collapses to opacity under reduced motion. Numbered items are used only for real sequences (`sequence: true` on a section). It uses Render Properties' own product model and copy, not RendProp's imagery product, pricing or testimonials. The public website and authenticated member application remain separate.
 
 There are 19 public content pages: home; two professional audiences; how it works; lead management; connections; territories; resource hub and three guides; about; contact; three consumer journeys; and three professional onboarding guides. An additional template provides an actual 404 response for missing public navigations. The homepage workspace illustration contains explicitly labeled sample data. It is not a screenshot of a real customer account.
 
 ## Authoring
 
-- Edit page copy in `scripts/marketing-content.mjs` and shared templates/homepage in `scripts/build-marketing.mjs`.
+- Edit page copy in `scripts/marketing-content.mjs`, guides in `scripts/marketing-guides.mjs`, and shared templates/homepage in `scripts/build-marketing.mjs`.
+- Guides carry `category`, `published`, `author`, an answer-first `answer` summary, optional `sources`, and render an Article JSON-LD block. New guides are exported as `stagedPages`: generated and linked, but not served until their paths are added to `worker/seo.ts` `publicPaths` and moved into `pages`.
 - `npm run site:build` generates the complete public HTML under `public/marketing`. Build and test scripts run the generator automatically.
 - Keep generated HTML committed so the source snapshot can be inspected directly.
 - Every content page has its own title, description and H1, crawlable links, visible Q&A with matching structured data, and social metadata. Canonical and business/breadcrumb schema are added only by the configured production Worker.
