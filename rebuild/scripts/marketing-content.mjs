@@ -8,7 +8,7 @@ export const pages = [
     description: 'A workspace for loan officers to find real estate agents nearby, connect and message partners, and manage assigned leads with clear contact permissions.',
     eyebrow: 'For loan officers', heading: 'Relationships and opportunities, in one place.',
     intro: 'Render brings professional connections and lead activity into a workspace designed for the way loan officers collaborate with real estate agents.',
-    heroImage: '/media/loan-officer-desk.webp', imageAlt: 'A loan officer working at a laptop in a bright office',
+    heroImage: '/media/lender-office-laugh.webp', imageAlt: 'A loan officer laughing during a phone call at his desk in a small mortgage office',
     sections: [
       { heading: 'Keep the work moving', paragraphs: ['A strong lending relationship depends on clear communication and a reliable way to track the next step. Render brings those pieces together in a dedicated member workspace.'], items: [
         { title: 'Build your professional presence', text: 'Maintain a profile that introduces your experience and how you work.' },
@@ -34,7 +34,7 @@ export const pages = [
     description: 'Render helps real estate agents be found by nearby loan officers, build lending partnerships, message connections and work assigned leads in one place.',
     eyebrow: 'For real estate agents', heading: 'Great partnerships deserve a better place to work.',
     intro: 'Real estate is built on relationships. Render gives agents a place to present their work, connect with lending professionals, and keep important conversations within reach.',
-    heroImage: '/media/agent-phone.webp', imageAlt: 'A real estate agent reading a message on her phone by an office window',
+    heroImage: '/media/agent-vacant-home.webp', imageAlt: 'A real estate agent typing on her phone in the empty living room of a home for sale',
     sections: [
       { heading: 'Your professional presence', paragraphs: ['A useful profile makes it easier for potential partners to understand who you are and the work you do. Keep your details current as your business evolves.'], items: [
         { title: 'Introduce yourself', text: 'Share your professional profile and the information you want other members to see.' },
@@ -60,7 +60,7 @@ export const pages = [
     description: 'See how Render works: create an account, request your role, find professionals by location, connect, message and manage assigned leads together.',
     eyebrow: 'How it works', heading: 'A more connected way to work.',
     intro: 'Render is designed to help lending and real estate professionals build relationships and organize the opportunities they work on together.',
-    heroImage: '/media/partners-review.webp', imageAlt: 'A loan officer and a real estate agent reviewing a tablet together',
+    heroImage: '/media/cafe-three-way.webp', imageAlt: 'Two real estate agents and a loan officer comparing notes on a phone at a coffee shop table',
     sections: [
       { heading: 'From introduction to collaboration', sequence: true, items: [
         { title: 'Create your account', text: 'Start in the member workspace, complete your profile, and request the professional role that fits your work.' },
@@ -86,7 +86,7 @@ export const pages = [
     description: 'See how Render organizes lead allocation, agent assignment, status updates and private notes, with contact access controlled separately for each lead.',
     eyebrow: 'Lead management', heading: 'Know what needs your attention next.',
     intro: 'A lead is only the beginning of a conversation. Render helps authorized professionals organize the work around an inquiry and record its progress.',
-    heroImage: '/media/workspace-desk.webp', imageAlt: 'A laptop, phone, house keys and notebook on a tidy desk',
+    heroImage: '/media/desk-notes.webp', imageAlt: 'A working desk with a laptop, handwritten notes, sticky notes and a coffee cup',
     sections: [
       { heading: 'A practical view of the work', items: [
         { title: 'See assigned leads', text: 'Review the leads available to your account and open a record to see its details.' },
@@ -111,7 +111,7 @@ export const pages = [
     description: 'Search for agents, loan officers and service professionals by city, state or ZIP code, send connection requests and message the people who accept.',
     eyebrow: 'Professional connections', heading: 'Better work starts with the right people.',
     intro: 'Render provides a dedicated place for real estate and lending professionals to introduce themselves and build working relationships.',
-    heroImage: '/media/connect-handshake.webp', imageAlt: 'A loan officer and a real estate agent shaking hands in a bright office lobby',
+    heroImage: '/media/mixer-handshake.webp', imageAlt: 'An agent and a lender shaking hands at a local real estate networking event',
     sections: [
       { heading: 'Build a useful network', paragraphs: ['Profiles help members introduce their work. Eligible professionals can discover one another and send connection requests in the workspace.'], items: [
         { title: 'Decide who can discover you', text: 'Manage your directory visibility in your account.' },
@@ -161,7 +161,7 @@ export const pages = [
     description: 'Practical guides on lender and agent partnerships, lead follow-up, contact consent, preapproval, buying, selling and refinancing, from the Render team.',
     eyebrow: 'Resources', heading: 'Useful ideas for the work ahead.',
     intro: 'Explore practical starting points for professional collaboration and conversations about a home.',
-    heroImage: '/media/team-meeting.webp', imageAlt: 'Real estate and lending professionals meeting in a glass-walled conference room',
+    heroImage: '/media/reading-tablet.webp', imageAlt: 'A professional reading a guide on a tablet at home in the evening',
     sections: [
       { heading: 'Guides for professionals', items: [
         { title: 'A thoughtful lead follow-up', text: 'Make the next step clear, keep a record of your work, and respect the communication preferences and permissions you have.' },
@@ -184,7 +184,7 @@ export const pages = [
     description: 'A practical lead follow-up checklist for agents and loan officers: review permissions, make the first conversation useful and record the next step clearly.',
     eyebrow: 'Professional guide', category: 'professionals', published: '2026-12-04', author: 'Render Properties team', heading: 'A thoughtful approach to lead follow-up.',
     intro: 'Consistent follow-up begins with knowing what was requested, who is responsible, and how the person can be contacted.',
-    heroImage: '/media/workspace-desk.webp', imageAlt: 'A professional working at a desk with a laptop and notebook',
+    heroImage: '/media/agent-car-call.webp', imageAlt: 'A real estate agent making a follow-up call beside his car on a residential street',
     sections: [
       { heading: 'Before you reach out', paragraphs: ['Review the information available for the inquiry, confirm that it has been assigned to you, and check what contact permissions and communication preferences are recorded.', 'Use only the contact information and communication methods you are authorized to use. An assignment or professional connection alone does not establish permission for promotional or automated outreach.'] },
       { heading: 'Make the first conversation useful', paragraphs: ['Introduce yourself and explain why you are reaching out. Refer to the person’s stated goal, ask what they would like help with, and offer a clear next step rather than assuming they are ready to make a decision.', 'Afterward, note the outcome and any agreed follow-up date. Keep notes focused on the work and avoid unnecessary sensitive information.'] },
@@ -208,7 +208,7 @@ export const pages = [
     description: 'Questions loan officers and real estate agents should discuss before working together: responsibilities, communication rhythm and information sharing.',
     eyebrow: 'Professional guide', category: 'professionals', published: '2026-12-04', author: 'Render Properties team', heading: 'How loan officers and agents can work together.',
     intro: 'A productive partnership starts with a shared understanding of responsibilities, communication, and how a handoff will happen.',
-    heroImage: '/media/connect-handshake.webp', imageAlt: 'A loan officer and a real estate agent shaking hands in an office lobby',
+    heroImage: '/media/standing-desk-review.webp', imageAlt: 'A loan officer and a real estate agent reviewing a printed sheet together at a standing desk',
     sections: [
       { heading: 'Set expectations early', paragraphs: ['Before an opportunity arrives, discuss the types of clients you serve, the best way to communicate, and who is responsible for each part of the process.', 'Agree on how to acknowledge a handoff, what happens if a partner is unavailable, and when to check back. Be clear about when a partner should be introduced and what information may be shared. Follow your organization’s policies and applicable rules.'] },
       { heading: 'A simple conversation checklist', items: [
@@ -232,7 +232,7 @@ export const pages = [
     description: 'Prepare for a refinancing conversation with questions about your goals, closing costs, loan terms and timing, and how to compare Loan Estimates.',
     eyebrow: 'Homeowner guide', category: 'homeowners', published: '2026-12-04', author: 'Render Properties team', heading: 'Questions to ask when considering refinancing.',
     intro: 'Refinancing replaces an existing mortgage with a new loan. Whether it makes sense depends on your goals, the terms available, and your individual circumstances.',
-    heroImage: '/media/homeowners-consult.webp', imageAlt: 'A lending professional talking with a homeowner couple at a kitchen table',
+    heroImage: '/media/kitchen-table-review.webp', imageAlt: 'A couple reviewing paperwork and a calculator at their kitchen table',
     sections: [
       { heading: 'Start with your goal', paragraphs: ['Consider what you hope to change and how long you expect to keep your home. A lending professional can help you compare possible loan terms and the costs of refinancing.', 'A lower advertised rate does not by itself tell you the full cost of a new loan. Ask for a clear explanation of fees, payment changes, and how the new term affects the comparison.'] },
       { heading: 'Bring these questions', items: [
@@ -255,7 +255,7 @@ export const pages = [
     description: 'Render Properties is a workspace that helps real estate agents, loan officers and service professionals connect, communicate and organize shared work.',
     eyebrow: 'About Render', heading: 'Built around the people behind every move.',
     intro: 'Render Properties brings real estate and lending professionals together around the relationships and opportunities that shape a home journey.',
-    heroImage: '/media/team-meeting.webp', imageAlt: 'Real estate and lending professionals meeting in a conference room',
+    heroImage: '/media/team-standup.webp', imageAlt: 'A small real estate and lending team laughing during an informal meeting in a brick-walled office',
     sections: [
       { heading: 'Connection with a purpose', paragraphs: ['Buying, selling, and financing a home involves many people. Clear communication between professionals can make it easier to understand responsibilities and keep the next step visible.', 'The public website is a starting point for home seekers and professionals. A separate member workspace brings profiles, connections, messages, and assigned leads together.'] },
       { heading: 'What guides the experience', items: [
@@ -279,7 +279,7 @@ export const pages = [
     description: 'Find the right starting point: home buying, selling and refinancing guides for consumers, or sign in and onboarding help for real estate professionals.',
     eyebrow: 'Contact', heading: 'Find the right place to start.',
     intro: 'Whether you are exploring a home journey or the professional workspace, choose the path that fits your question.',
-    heroImage: '/media/workspace-desk.webp', imageAlt: 'A laptop, phone, house keys and notebook on a tidy desk',
+    heroImage: '/media/front-desk-call.webp', imageAlt: 'A brokerage team member answering a call at the front desk',
     sections: [
       { heading: 'For home seekers', paragraphs: ['Explore the pages for buying, selling, and refinancing to prepare for a conversation. Each page includes questions to consider and an inquiry form that shows whether it is available.'], items: [
         { title: 'Buying', text: 'Consider your home search priorities and the questions to bring to a real estate professional.' },
@@ -348,7 +348,7 @@ export const pages = [
     description: 'Prepare to discuss refinancing with a qualified lending professional: your goals, closing costs, loan terms, timing and how to compare Loan Estimates.',
     eyebrow: 'Refinancing', heading: 'Explore what refinancing could mean for you.',
     intro: 'A new loan can change the terms of an existing mortgage. Start with your goals and ask a lending professional to help you understand the options and costs.',
-    heroImage: '/media/homeowners-consult.webp', imageAlt: 'A lending professional talking with homeowners at a kitchen table', kind: 'inquiry', inquiryKind: 'refinance',
+    heroImage: '/media/couple-paperwork.webp', imageAlt: 'A couple reviewing mortgage paperwork and a laptop at their dining table', kind: 'inquiry', inquiryKind: 'refinance',
     sections: [
       { heading: 'Prepare for the conversation', items: [
         { title: 'Your goal', text: 'Consider what you want to change and how long you expect to keep your home.' },
@@ -371,7 +371,7 @@ export const pages = [
     description: 'How real estate agents get started with Render: create an account, confirm your email, complete your profile and request the agent role for review.',
     eyebrow: 'Agent onboarding', heading: 'Start building your professional presence.',
     intro: 'Create a Render account, complete your profile, and request the real estate professional role to begin using the member workspace.',
-    heroImage: '/media/agent-phone.webp', imageAlt: 'A real estate agent checking her phone by an office window',
+    heroImage: '/media/open-house-sign.webp', imageAlt: 'A real estate agent placing an open house sign in a front lawn',
     sections: [
       { heading: 'Getting started', sequence: true, items: [
         { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },
@@ -394,7 +394,7 @@ export const pages = [
     description: 'How loan officers get started with Render: create an account, confirm your email, add professional details and request the lending role for review.',
     eyebrow: 'Lender onboarding', heading: 'Set up your place to work with Render.',
     intro: 'Create an account, add your professional details, and request the lending role to begin exploring the member workspace.',
-    heroImage: '/media/loan-officer-desk.webp', imageAlt: 'A loan officer at a desk with a laptop and phone',
+    heroImage: '/media/lender-signing.webp', imageAlt: 'A loan officer sliding a document across her desk to a young couple',
     sections: [
       { heading: 'Getting started', sequence: true, items: [
         { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },
@@ -417,7 +417,7 @@ export const pages = [
     description: 'How inspectors, title teams, movers and other service professionals create a Render account, choose categories and request their role for review.',
     eyebrow: 'Service professional onboarding', heading: 'Introduce your work to the Render community.',
     intro: 'Service professionals can begin by creating an account, adding their details, and requesting a professional role in the workspace.',
-    heroImage: '/media/team-meeting.webp', imageAlt: 'Professionals meeting around a conference table',
+    heroImage: '/media/movers-boxes.webp', imageAlt: 'Two movers carrying boxes up the front steps of a house',
     sections: [
       { heading: 'Getting started', sequence: true, items: [
         { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },

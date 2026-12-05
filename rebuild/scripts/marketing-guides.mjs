@@ -16,7 +16,7 @@ export const guides = [
     heading: 'How loan officers build a real estate agent network that lasts.',
     intro: 'Agent relationships are built one conversation at a time. This guide covers who to meet, what to say, and the habits that turn an introduction into a working partnership.',
     answer: 'Start with a small group of agents who work the areas and clients you serve, offer something useful before you ask for anything, and be reliable every time a file is in motion. Consistency and clear communication matter more than volume.',
-    heroImage: '/media/partners-walking.webp', imageAlt: 'A real estate agent and a loan officer walking and talking outside an office building',
+    heroImage: '/media/patio-coffee.webp', imageAlt: 'Two real estate agents talking over coffee at a sidewalk cafe',
     sections: [
       { heading: 'Know who you are looking for', paragraphs: [
         'A useful network is not the longest list of names. It is a group of agents whose clients, price points and neighborhoods overlap with the loans you do well. Before reaching out, write down the areas you cover, the loan types you know best and the kinds of buyers you enjoy helping. That short description makes it easier to recognize a good fit and easier for an agent to understand why you are reaching out.',
@@ -65,7 +65,7 @@ export const guides = [
     heading: 'What to do when a new lead arrives.',
     intro: 'The first response shapes how a person feels about working with you. A calm, prepared and timely reply usually matters more than a perfect script.',
     answer: 'Confirm the lead is yours and how you are allowed to contact the person, respond promptly with a clear reason for reaching out, and agree on one next step. Then record the status and your notes so nothing is lost.',
-    heroImage: '/media/agent-phone.webp', imageAlt: 'A real estate agent reading a message on her phone by an office window',
+    heroImage: '/media/evening-reply.webp', imageAlt: 'A real estate agent replying to a new message on her laptop at a home office desk',
     sections: [
       { heading: 'Before you reach out', sequence: true, paragraphs: [
         'A few minutes of preparation prevents the most common mistakes: two professionals calling the same person, reaching out through a channel the person did not agree to, or asking questions they already answered.',
@@ -112,7 +112,7 @@ export const guides = [
     heading: 'Questions to ask before you pay for leads.',
     intro: 'A lead program is a business decision. Clear answers about where leads come from, what you actually receive and how the terms work will tell you more than any headline.',
     answer: 'Before paying, ask where the leads come from, whether they are shared or exclusive, what contact permission comes with each one, and what the price, term and cancellation rules are. Get the answers in writing and be wary of any promised volume or result.',
-    heroImage: '/media/loan-officer-desk.webp', imageAlt: 'A loan officer working at a laptop in a bright office',
+    heroImage: '/media/report-review.webp', imageAlt: 'A loan officer reading printed reports with a highlighter at a conference table',
     sections: [
       { heading: 'Where do the leads come from?', paragraphs: [
         'Ask how leads are generated and what the person was told when they submitted their information. A homeowner who asked to speak with a lender about refinancing is a different conversation from someone who downloaded a market report. The source tells you how to approach the first contact and what expectations the person has.',
@@ -160,7 +160,7 @@ export const guides = [
     heading: 'Write a profile the right partners will want to read.',
     intro: 'Your profile is often the first thing another professional sees. A clear, accurate description of who you serve and how you work does more than a list of superlatives.',
     answer: 'Say plainly who you help, where you work and how you like to communicate, then keep every detail accurate and current. Specific, verifiable information builds more trust than broad claims.',
-    heroImage: '/media/partners-review.webp', imageAlt: 'A loan officer and an agent reviewing a tablet together in a cafe',
+    heroImage: '/media/headshot-session.webp', imageAlt: 'A photographer taking a professional headshot of a real estate agent',
     sections: [
       { heading: 'Lead with who you serve', paragraphs: [
         'A strong first sentence answers the question another professional is silently asking: would we work well together? Name the clients you focus on, such as first-time buyers, relocations, investors or homeowners exploring a refinance, and the areas you know best.',
@@ -198,7 +198,7 @@ export const guides = [
     heading: 'Permission-based outreach, explained simply.',
     intro: 'How you contact someone matters as much as what you say. This overview covers the habits that keep outreach respectful and within the rules.',
     answer: 'Contact people only through channels they agreed to, honor their preferences and opt-outs, and take extra care with automated calls and texts, which carry specific consent requirements. When unsure, check with your compliance team first.',
-    heroImage: '/media/phone-map.webp', imageAlt: 'A professional holding a smartphone in a bright office',
+    heroImage: '/media/phone-contacts.webp', imageAlt: 'Hands holding a phone above a printed contact list on a desk',
     sections: [
       { heading: 'Why consent matters', paragraphs: [
         'People share their contact details for a specific reason. Using those details for something else, or through a channel they did not expect, erodes trust quickly and can break the law. Permission-based outreach protects the person and your reputation.',
@@ -244,7 +244,7 @@ export const guides = [
     heading: 'Build a bench of service professionals your clients can rely on.',
     intro: 'Inspectors, title and escrow teams, insurance agents and movers all shape how a transaction feels. Knowing who to suggest, and how to suggest them fairly, is part of the job.',
     answer: 'Get to know a few service professionals in each category who work your area, understand how they communicate and schedule, and always let clients make their own choice. Never accept anything of value for a referral.',
-    heroImage: '/media/team-meeting.webp', imageAlt: 'Real estate and lending professionals meeting in a glass-walled conference room',
+    heroImage: '/media/inspector-roofline.webp', imageAlt: 'A home inspector pointing out a gutter to a real estate agent in a driveway',
     sections: [
       { heading: 'Know the categories that matter', paragraphs: [
         'Most transactions touch the same handful of services: home inspection, appraisal, title and escrow, insurance, moving, and often repairs or cleaning before a sale. Clients frequently ask for suggestions at stressful moments, so it helps to know a few dependable names in each category before you need them.',
@@ -405,7 +405,7 @@ export const guides = [
     heading: 'Using Render on your phone.',
     intro: 'Render runs in your phone’s browser and can be added to your Home Screen so it opens like an app. Here is how to set it up.',
     answer: 'Open Render in Safari on iPhone or Chrome on Android, then add it to your Home Screen. After signing in, you can turn notifications on or off for each device on supported phones and browsers.',
-    heroImage: '/media/phone-map.webp', imageAlt: 'A professional holding a smartphone with a map on screen',
+    heroImage: '/media/sidewalk-map.webp', imageAlt: 'A professional checking a map on his phone on a residential sidewalk',
     sections: [
       { heading: 'Add Render to your Home Screen', paragraphs: [
         'There is nothing to download from an app store. Native iOS and Android apps are not available yet; instead, Render can be added to your Home Screen from the browser and opens full screen.',

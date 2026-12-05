@@ -76,7 +76,7 @@ export function AuthScreen({ onContinue, onBack }: Props) {
   return <main className="auth-screen">
     <div className="auth-shell">
     <header className="auth-topbar">
-      <p className="auth-brand"><img className="auth-brand-mark" src="/media/render-mark.webp" width="36" height="36" alt="" /><span>Render <span className="auth-brand-secondary">Properties</span></span></p>
+      <p className="auth-brand"><img className="auth-brand-logo" src="/media/render-logo-light.webp" width="367" height="94" alt="Render" /></p>
       {onBack && <button className="auth-back" type="button" onClick={onBack}>Back to Render</button>}
     </header>
     <section className="auth-card" aria-labelledby="auth-title">

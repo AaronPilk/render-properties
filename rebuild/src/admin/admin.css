@@ -116,3 +116,7 @@
 @media (forced-colors: active) {
   .admin-mfa input:focus-visible, .admin-mfa select:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
 }
+
+/* Owner-supplied Render lockup on the navy header. */
+.admin-brand img.admin-brand-logo { width: auto; height: 32px; border-radius: 0; }
+@media (max-width: 720px) { .admin-brand img.admin-brand-logo { height: 26px; } }
