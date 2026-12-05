@@ -1,12 +1,20 @@
 // Public copy for the rebuild. Product and service claims remain subject to
 // owner review before publishing. The public site and member app are separate.
+import { guides } from './marketing-guides.mjs'
+
+// New guides are written and generated but not yet routed. The worker's
+// publicPaths allowlist (worker/seo.ts) must list a path before the page is
+// served; that file is outside the UI scope, so these stay staged until the
+// allowlist is updated, then move into `pages`.
+export const stagedPages = guides
+
 export const pages = [
   {
-    path: '/for-loan-officers', title: 'For Loan Officers | Render Properties',
-    description: 'Explore a workspace for loan officers to organize professional connections, assigned leads, and follow-up.',
+    path: '/for-loan-officers', title: 'Loan Officer Lead and Agent Network Workspace | Render',
+    description: 'A workspace for loan officers to find real estate agents nearby, connect and message partners, and manage assigned leads with clear contact permissions.',
     eyebrow: 'For loan officers', heading: 'Relationships and opportunities, in one place.',
     intro: 'Render brings professional connections and lead activity into a workspace designed for the way loan officers collaborate with real estate agents.',
-    heroImage: '/media/home-exterior.webp', imageAlt: 'A residential home exterior',
+    heroImage: '/media/loan-officer-desk.webp', imageAlt: 'A loan officer working at a laptop in a bright office',
     sections: [
       { heading: 'Keep the work moving', paragraphs: ['A strong lending relationship depends on clear communication and a reliable way to track the next step. Render brings those pieces together in a dedicated member workspace.'], items: [
         { title: 'Build your professional presence', text: 'Maintain a profile that introduces your experience and how you work.' },
@@ -19,16 +27,20 @@ export const pages = [
       { question: 'How are leads assigned?', answer: 'An administrator can allocate a lead to a loan officer, who can assign an eligible connected agent. Ask about the terms and lead sources for any service you are considering.' },
       { question: 'Can I connect with a real estate agent?', answer: 'The workspace supports professional profiles, connection requests, and conversations between eligible members.' },
       { question: 'Are leads included with a territory?', answer: 'A territory does not by itself include or automatically route leads. Confirm the lead rights and terms of any offer before purchasing.' },
+      { question: 'How do I find agents near me?', answer: 'Approved members can search the member directory by city, state or ZIP code and choose a radius. Results show professionals who chose to publish their listing.' },
+      { question: 'Can I assign a lead to an agent I am not connected with?', answer: 'No. A loan officer can assign a lead only to an eligible agent they are connected with in Render.' },
+      { question: 'Do agents see a borrower’s contact details when I assign a lead?', answer: 'Not automatically. Access to contact details is controlled separately from the assignment, based on the permissions for that lead.' },
+      { question: 'Does Render guarantee a number of leads?', answer: 'No. Render does not promise lead volume, closings or income. Any lead program and its terms should be confirmed in writing before you purchase.' },
     ],
     related: [{ href: '/lead-management', label: 'Explore lead management' }, { href: '/professional-connections', label: 'See professional connections' }, { href: '/territories', label: 'Understand territories' }],
     cta: { title: 'Explore your professional workspace.', text: 'Learn how to set up an account and request your lending role.', label: 'Getting started as a lender', href: '/lender-register' },
   },
   {
-    path: '/for-real-estate-agents', title: 'For Real Estate Agents | Render Properties',
-    description: 'Learn how Render helps real estate agents build lending relationships and manage professional conversations.',
+    path: '/for-real-estate-agents', title: 'Connect With Loan Officers Near You | Render for Agents',
+    description: 'Render helps real estate agents be found by nearby loan officers, build lending partnerships, message connections and work assigned leads in one place.',
     eyebrow: 'For real estate agents', heading: 'Great partnerships deserve a better place to work.',
     intro: 'Real estate is built on relationships. Render gives agents a place to present their work, connect with lending professionals, and keep important conversations within reach.',
-    heroImage: '/media/neighborhood.webp', imageAlt: 'Homes along a residential street',
+    heroImage: '/media/agent-phone.webp', imageAlt: 'A real estate agent reading a message on her phone by an office window',
     sections: [
       { heading: 'Your professional presence', paragraphs: ['A useful profile makes it easier for potential partners to understand who you are and the work you do. Keep your details current as your business evolves.'], items: [
         { title: 'Introduce yourself', text: 'Share your professional profile and the information you want other members to see.' },
@@ -41,18 +53,22 @@ export const pages = [
       { question: 'Can agents request a connection?', answer: 'Eligible members can request a connection. The recipient decides whether to accept or decline.' },
       { question: 'Will an agent automatically receive leads?', answer: 'No automatic lead delivery is promised. Allocation and assignment depend on the workflow and permissions in place.' },
       { question: 'What can I put on my profile?', answer: 'The workspace includes professional profile details. Share accurate information you are comfortable presenting to other members.' },
+      { question: 'Can loan officers find me in the directory?', answer: 'Yes, if you publish your listing. Approved members can search by city, state or ZIP code. You decide whether your listing appears.' },
+      { question: 'How do I message a loan officer?', answer: 'Once a connection request is accepted, you can message that loan officer in the workspace from your phone or computer.' },
+      { question: 'What happens when a loan officer assigns me a lead?', answer: 'The lead appears in your workspace with the details your access allows. You can update its status and keep private notes.' },
+      { question: 'Is my contact information shared with other members?', answer: 'Your sign-in email is not shown. Business phone, website and license details are shared only if you choose to disclose them.' },
     ],
     related: [{ href: '/professional-connections', label: 'Learn about connections' }, { href: '/resources/lender-agent-collaboration', label: 'Read the collaboration guide' }, { href: '/realtor-register', label: 'Getting started as an agent' }],
     cta: { title: 'Start with your professional profile.', text: 'Learn what to expect as you get started with the Render workspace.', label: 'Agent getting started', href: '/realtor-register' },
   },
   {
-    path: '/how-it-works', title: 'How Render Works | Render Properties',
-    description: 'See how profiles, professional connections, and lead management fit together in the Render workspace.',
+    path: '/how-it-works', title: 'How Render Works for Agents and Loan Officers | Render',
+    description: 'See how Render works: create an account, request your role, find professionals by location, connect, message and manage assigned leads together.',
     eyebrow: 'How it works', heading: 'A more connected way to work.',
     intro: 'Render is designed to help lending and real estate professionals build relationships and organize the opportunities they work on together.',
-    heroImage: '/media/interior.webp', imageAlt: 'A welcoming residential interior',
+    heroImage: '/media/partners-review.webp', imageAlt: 'A loan officer and a real estate agent reviewing a tablet together',
     sections: [
-      { heading: 'From introduction to collaboration', items: [
+      { heading: 'From introduction to collaboration', sequence: true, items: [
         { title: 'Create your account', text: 'Start in the member workspace, complete your profile, and request the professional role that fits your work.' },
         { title: 'Find professional connections', text: 'Discover eligible members and exchange requests. A connection is established when the recipient accepts.' },
         { title: 'Manage assigned leads', text: 'Authorized members can review lead details, record progress, and work with an assigned connection when the appropriate permissions exist.' },
@@ -63,16 +79,20 @@ export const pages = [
       { question: 'Who is Render for?', answer: 'The workspace serves lending and real estate professionals. The public website also offers a starting point for people considering a purchase, sale, or refinance.' },
       { question: 'What happens after a connection request?', answer: 'The recipient can accept or decline. Accepted connections can use the member messaging features available to their accounts.' },
       { question: 'Does a connection guarantee a lead?', answer: 'No. A professional connection is a relationship in the workspace, not a promise of lead volume or assignment.' },
+      { question: 'How long does it take to get started?', answer: 'Creating an account takes a few minutes. After you confirm your email and complete your profile, your role request is reviewed before approval.' },
+      { question: 'Why is my role reviewed?', answer: 'Render reviews professional role requests so the member directory and lead tools are used by the professionals they are meant for.' },
+      { question: 'Can I use Render on my phone?', answer: 'Yes. Render works in phone and desktop browsers and can be added to your Home Screen. Native app-store apps are not available yet.' },
+      { question: 'Can service professionals join?', answer: 'Yes. Inspectors, title and escrow, movers and other service professionals can request the service professional role and appear in the vendor directory if they publish a listing.' },
     ],
     related: [{ href: '/for-loan-officers', label: 'For loan officers' }, { href: '/for-real-estate-agents', label: 'For real estate agents' }, { href: '/lead-management', label: 'Lead management' }],
     cta: { title: 'See the workspace for yourself.', text: 'Create an account, finish your profile and request the role that fits your work.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
   {
-    path: '/lead-management', title: 'Lead Management for Professionals | Render Properties',
-    description: 'See how Render organizes assigned lead details, progress, private notes, and professional handoffs.',
+    path: '/lead-management', title: 'Lead Management for Loan Officers and Agents | Render',
+    description: 'See how Render organizes lead allocation, agent assignment, status updates and private notes, with contact access controlled separately for each lead.',
     eyebrow: 'Lead management', heading: 'Know what needs your attention next.',
     intro: 'A lead is only the beginning of a conversation. Render helps authorized professionals organize the work around an inquiry and record its progress.',
-    heroImage: '/media/house-detail.webp', imageAlt: 'House keys resting on a wooden counter',
+    heroImage: '/media/workspace-desk.webp', imageAlt: 'A laptop, phone, house keys and notebook on a tidy desk',
     sections: [
       { heading: 'A practical view of the work', items: [
         { title: 'See assigned leads', text: 'Review the leads available to your account and open a record to see its details.' },
@@ -85,16 +105,19 @@ export const pages = [
       { question: 'Who can see a lead?', answer: 'Lead visibility depends on the account’s assigned role and access. Contact information has separate permission controls.' },
       { question: 'Are my lead notes shared?', answer: 'The current private notes feature shows an author their own notes while they have access to the lead.' },
       { question: 'Does Render automatically call or text a lead?', answer: 'Lead assignment does not automatically call or text a consumer. Confirm the available communication methods and permissions before contacting someone.' },
+      { question: 'How do I update a lead’s progress?', answer: 'Open the lead in your workspace and choose its current status. Your notes and status keep the next step easy to find.' },
+      { question: 'Can a loan officer reassign a lead?', answer: 'A loan officer can assign an eligible connected agent to a lead they hold, subject to the permissions configured for that lead.' },
+      { question: 'Where do leads come from?', answer: 'An administrator allocates leads to loan officers in the workspace. Ask about the source and terms of any lead program before you participate.' },
     ],
     related: [{ href: '/for-loan-officers', label: 'For loan officers' }, { href: '/resources/lead-follow-up', label: 'Read the lead follow-up guide' }, { href: '/territories', label: 'Explore territories' }],
     cta: { title: 'Bring your work into focus.', text: 'Explore how lending professionals use the Render workspace.', label: 'Explore the lending workspace', href: '/for-loan-officers' },
   },
   {
-    path: '/professional-connections', title: 'Professional Connections | Render Properties',
-    description: 'Discover how Render supports profiles, connection requests, and conversations between real estate and lending professionals.',
+    path: '/professional-connections', title: 'Find and Connect With Real Estate Professionals | Render',
+    description: 'Search for agents, loan officers and service professionals by city, state or ZIP code, send connection requests and message the people who accept.',
     eyebrow: 'Professional connections', heading: 'Better work starts with the right people.',
     intro: 'Render provides a dedicated place for real estate and lending professionals to introduce themselves and build working relationships.',
-    heroImage: '/media/neighborhood.webp', imageAlt: 'A neighborhood of residential homes',
+    heroImage: '/media/connect-handshake.webp', imageAlt: 'A loan officer and a real estate agent shaking hands in a bright office lobby',
     sections: [
       { heading: 'Build a useful network', paragraphs: ['Profiles help members introduce their work. Eligible professionals can discover one another and send connection requests in the workspace.'], items: [
         { title: 'Decide who can discover you', text: 'Manage your directory visibility in your account.' },
@@ -107,16 +130,19 @@ export const pages = [
       { question: 'Can I control directory visibility?', answer: 'The workspace includes a setting for whether your professional profile is discoverable.' },
       { question: 'Can I end a connection?', answer: 'Members can disconnect an accepted connection. A pending request can be canceled by its requester.' },
       { question: 'Does connecting share consumer information?', answer: 'No. A connection on its own does not share a consumer’s contact details.' },
+      { question: 'How do I search for professionals?', answer: 'Choose a city, state or ZIP code and a radius, then filter by role, name or company. Results are listed nearest first when you search by distance.' },
+      { question: 'What radius can I search?', answer: 'Distance searches start from a ZIP code and can cover 10, 25, 50, 100, 250 or 500 miles. Distances are approximate.' },
+      { question: 'Can I invite people I already work with?', answer: 'Yes. You can keep a private contact list and prepare invitation links to share yourself. Render does not email or text invitations for you.' },
     ],
     related: [{ href: '/for-real-estate-agents', label: 'For real estate agents' }, { href: '/for-loan-officers', label: 'For loan officers' }, { href: '/resources/lender-agent-collaboration', label: 'Read the collaboration guide' }],
     cta: { title: 'Make your next connection.', text: 'Create an account to set up your profile and start finding professionals near you.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
   {
-    path: '/territories', title: 'Territories | Render Properties',
-    description: 'Explore how ZIP code territories can help lending professionals understand their coverage and access.',
+    path: '/territories', title: 'ZIP Code Territories for Loan Officers Explained | Render',
+    description: 'How Render ZIP code territories record an area and period of access for loan officers, and the questions to ask before committing to any territory offer.',
     eyebrow: 'Territories', heading: 'Know the area you are working in.',
     intro: 'ZIP code territories give lending professionals a clear way to see the areas associated with their account and the period of coverage.',
-    heroImage: '/media/neighborhood.webp', imageAlt: 'Homes in a residential neighborhood',
+    heroImage: '/media/city-aerial.webp', imageAlt: 'An aerial view of a city and its neighborhoods at dusk',
     sections: [
       { heading: 'Understand your coverage', paragraphs: ['A territory identifies a ZIP code and a period of access. Territory availability, exclusivity, pricing, and the rights included with an offer should be confirmed before you purchase.', 'A territory does not by itself purchase leads or automatically route inquiries. Ask how leads are sourced and assigned under any offer you are considering.'] },
       { heading: 'Questions to ask before you commit', items: [
@@ -129,16 +155,19 @@ export const pages = [
       { question: 'Does a territory guarantee exclusive leads?', answer: 'No. A territory does not establish a guarantee of leads. Confirm the rights and terms of any offer before purchasing.' },
       { question: 'Are leads routed automatically by ZIP code?', answer: 'No. A territory does not by itself automatically route inquiries or purchase leads.' },
       { question: 'Does territory coverage have a time period?', answer: 'Yes. Territory access can be recorded for a defined start and end time. Confirm the period and terms of your offer.' },
+      { question: 'Can a territory include more than one ZIP code?', answer: 'Territory records can cover multiple ZIP codes. The areas included depend on the specific offer.' },
+      { question: 'Can I buy a territory on this website?', answer: 'No. Territory offers, pricing and checkout are not available on this website. Any offer must be confirmed directly before purchase.' },
+      { question: 'What should I ask before committing to a territory?', answer: 'Ask which areas and dates are covered, whether it is exclusive, whether leads are included and how they are assigned, and the price and cancellation terms.' },
     ],
     related: [{ href: '/lead-management', label: 'Explore lead management' }, { href: '/for-loan-officers', label: 'For loan officers' }, { href: '/how-it-works', label: 'How Render works' }],
     cta: { title: 'See the wider workflow.', text: 'Explore how professional relationships and lead access fit together.', label: 'See how it works', href: '/how-it-works' },
   },
   {
-    path: '/resources', title: 'Resources | Render Properties',
-    description: 'Practical guides to lead follow-up, professional collaboration, and questions to ask about refinancing.',
+    path: '/resources', title: 'Guides for Real Estate Agents, Lenders and Homeowners | Render',
+    description: 'Practical guides on lender and agent partnerships, lead follow-up, contact consent, preapproval, buying, selling and refinancing, from the Render team.',
     eyebrow: 'Resources', heading: 'Useful ideas for the work ahead.',
     intro: 'Explore practical starting points for professional collaboration and conversations about a home.',
-    heroImage: '/media/interior.webp', imageAlt: 'A bright and comfortable home interior',
+    heroImage: '/media/team-meeting.webp', imageAlt: 'Real estate and lending professionals meeting in a glass-walled conference room',
     sections: [
       { heading: 'Guides for professionals', items: [
         { title: 'A thoughtful lead follow-up', text: 'Make the next step clear, keep a record of your work, and respect the communication preferences and permissions you have.' },
@@ -149,16 +178,19 @@ export const pages = [
     faqs: [
       { question: 'Who are these resources for?', answer: 'Some guides are for lending and real estate professionals; others are for people considering a home purchase, sale, or refinance.' },
       { question: 'Are the guides personalized advice?', answer: 'No. They are educational starting points. Discuss financial and legal questions with qualified professionals who can consider your circumstances.' },
+      { question: 'Who writes Render’s guides?', answer: 'The Render Properties team writes and reviews each guide. Regulatory points link to the government source they rely on.' },
+      { question: 'How often are guides updated?', answer: 'Each guide shows when it was published and last updated. We revise guides when the product or the underlying guidance changes.' },
+      { question: 'Can I suggest a topic?', answer: 'Yes. Use the contact page to tell us what would help your work or your move.' },
     ],
     related: [{ href: '/resources/lead-follow-up', label: 'Lead follow-up guide' }, { href: '/resources/lender-agent-collaboration', label: 'Lender and agent collaboration guide' }, { href: '/resources/understanding-refinancing', label: 'Refinancing questions guide' }],
     cta: { title: 'Explore a connected way to work.', text: 'Learn how Render brings professional relationships and lead activity together.', label: 'See how Render works', href: '/how-it-works' },
   },
   {
-    path: '/resources/lead-follow-up', title: 'Lead Follow-Up Guide | Render Properties',
-    description: 'A practical lead follow-up checklist for professionals, from reviewing permissions to recording the next step.',
-    eyebrow: 'Professional guide', heading: 'A thoughtful approach to lead follow-up.',
+    path: '/resources/lead-follow-up', title: 'Lead Follow-Up Checklist for Agents and Loan Officers | Render',
+    description: 'A practical lead follow-up checklist for agents and loan officers: review permissions, make the first conversation useful and record the next step clearly.',
+    eyebrow: 'Professional guide', category: 'professionals', published: '2026-12-04', author: 'Render Properties team', heading: 'A thoughtful approach to lead follow-up.',
     intro: 'Consistent follow-up begins with knowing what was requested, who is responsible, and how the person can be contacted.',
-    heroImage: '/media/house-detail.webp', imageAlt: 'House keys resting on a wooden counter',
+    heroImage: '/media/workspace-desk.webp', imageAlt: 'A professional working at a desk with a laptop and notebook',
     sections: [
       { heading: 'Before you reach out', paragraphs: ['Review the information available for the inquiry, confirm that it has been assigned to you, and check what contact permissions and communication preferences are recorded.', 'Use only the contact information and communication methods you are authorized to use. An assignment or professional connection alone does not establish permission for promotional or automated outreach.'] },
       { heading: 'Make the first conversation useful', paragraphs: ['Introduce yourself and explain why you are reaching out. Refer to the person’s stated goal, ask what they would like help with, and offer a clear next step rather than assuming they are ready to make a decision.', 'Afterward, note the outcome and any agreed follow-up date. Keep notes focused on the work and avoid unnecessary sensitive information.'] },
@@ -171,16 +203,18 @@ export const pages = [
     faqs: [
       { question: 'Does an assigned lead mean I can send automated messages?', answer: 'Not necessarily. Review the recorded permissions and the rules that apply to the communication before using automated or promotional outreach.' },
       { question: 'What should a useful note contain?', answer: 'Record the information needed for your next step without adding unnecessary sensitive details. Follow your organization’s policies for handling personal information.' },
+      { question: 'How often should I follow up?', answer: 'Agree on timing with the person where you can, and follow up at a reasonable interval through a channel you are permitted to use.' },
+      { question: 'What if someone asks me to stop?', answer: 'Stop contacting them through that channel, record the request, and make sure any automated outreach for that person ends.' },
     ],
     related: [{ href: '/lead-management', label: 'Explore lead management' }, { href: '/resources/lender-agent-collaboration', label: 'Lender and agent collaboration' }, { href: '/resources', label: 'All resources' }],
     cta: { title: 'Keep the next step visible.', text: 'See how assigned leads, status updates, and private notes fit together.', label: 'Explore lead management', href: '/lead-management' },
   },
   {
     path: '/resources/lender-agent-collaboration', title: 'Lender and Agent Collaboration Guide | Render Properties',
-    description: 'Questions for loan officers and real estate agents to discuss before working together on an opportunity.',
-    eyebrow: 'Professional guide', heading: 'How loan officers and agents can work together.',
+    description: 'Questions loan officers and real estate agents should discuss before working together: responsibilities, communication rhythm and information sharing.',
+    eyebrow: 'Professional guide', category: 'professionals', published: '2026-12-04', author: 'Render Properties team', heading: 'How loan officers and agents can work together.',
     intro: 'A productive partnership starts with a shared understanding of responsibilities, communication, and how a handoff will happen.',
-    heroImage: '/media/home-exterior.webp', imageAlt: 'A home exterior in a residential area',
+    heroImage: '/media/connect-handshake.webp', imageAlt: 'A loan officer and a real estate agent shaking hands in an office lobby',
     sections: [
       { heading: 'Set expectations early', paragraphs: ['Before an opportunity arrives, discuss the types of clients you serve, the best way to communicate, and who is responsible for each part of the process.', 'Agree on how to acknowledge a handoff, what happens if a partner is unavailable, and when to check back. Be clear about when a partner should be introduced and what information may be shared. Follow your organization’s policies and applicable rules.'] },
       { heading: 'A simple conversation checklist', items: [
@@ -192,17 +226,19 @@ export const pages = [
     faqs: [
       { question: 'Does a professional connection share a lead automatically?', answer: 'No. A connection is separate from lead assignment and contact permissions.' },
       { question: 'What if our roles or availability change?', answer: 'Update your partner promptly and agree on who will handle the next step. Workspace access and assignments should also reflect the current relationship.' },
+      { question: 'How often should partners check in?', answer: 'Agree on a rhythm that fits your work, such as an update at each key milestone of a file, and keep messages short and useful.' },
+      { question: 'Can partners share marketing costs?', answer: 'Arrangements between settlement service providers are regulated. Review any shared marketing or cost arrangement with your compliance team first.' },
     ],
     related: [{ href: '/professional-connections', label: 'Explore professional connections' }, { href: '/resources/lead-follow-up', label: 'Lead follow-up guide' }, { href: '/resources', label: 'All resources' }],
     cta: { title: 'Build a stronger professional network.', text: 'Explore how connections work in the Render workspace.', label: 'Explore connections', href: '/professional-connections' },
   },
   {
-    path: '/resources/understanding-refinancing', title: 'Questions About Refinancing | Render Properties',
+    path: '/resources/understanding-refinancing', title: 'Questions to Ask Before You Refinance a Mortgage | Render',
     sources: [{ href: 'https://files.consumerfinance.gov/f/documents/cfpb_should_i_refinance_handout.pdf', label: 'Consumer Financial Protection Bureau: Should I refinance? (PDF)' }],
-    description: 'Prepare for a refinancing conversation with questions about your goals, costs, loan terms, and timing.',
-    eyebrow: 'Homeowner guide', heading: 'Questions to ask when considering refinancing.',
+    description: 'Prepare for a refinancing conversation with questions about your goals, closing costs, loan terms and timing, and how to compare Loan Estimates.',
+    eyebrow: 'Homeowner guide', category: 'homeowners', published: '2026-12-04', author: 'Render Properties team', heading: 'Questions to ask when considering refinancing.',
     intro: 'Refinancing replaces an existing mortgage with a new loan. Whether it makes sense depends on your goals, the terms available, and your individual circumstances.',
-    heroImage: '/media/interior.webp', imageAlt: 'A welcoming room in a home',
+    heroImage: '/media/homeowners-consult.webp', imageAlt: 'A lending professional talking with a homeowner couple at a kitchen table',
     sections: [
       { heading: 'Start with your goal', paragraphs: ['Consider what you hope to change and how long you expect to keep your home. A lending professional can help you compare possible loan terms and the costs of refinancing.', 'A lower advertised rate does not by itself tell you the full cost of a new loan. Ask for a clear explanation of fees, payment changes, and how the new term affects the comparison.'] },
       { heading: 'Bring these questions', items: [
@@ -214,16 +250,18 @@ export const pages = [
     faqs: [
       { question: 'Is refinancing right for everyone?', answer: 'No. The answer depends on your goals, current loan, available terms, costs, and circumstances. A qualified lending professional can help you evaluate them.' },
       { question: 'Should I share account numbers in an initial inquiry?', answer: 'No. An initial inquiry should not include financial account numbers or other sensitive financial details.' },
+      { question: 'What costs come with refinancing?', answer: 'Refinancing usually involves closing costs similar to those of a purchase loan. Ask each lender for a Loan Estimate to compare costs.' },
+      { question: 'How do I compare refinance offers?', answer: 'Compare Loan Estimates side by side, looking at the rate, monthly payment, closing costs and how the loan term affects total cost.' },
     ],
     related: [{ href: '/refinance-quote', label: 'Explore refinancing' }, { href: '/buy-property', label: 'Buying a home' }, { href: '/resources', label: 'All resources' }],
     cta: { title: 'Prepare for a conversation.', text: 'Explore the refinancing inquiry page and the questions to consider.', label: 'Explore refinancing', href: '/refinance-quote' },
   },
   {
     path: '/about', title: 'About Render Properties | Real Estate and Lending',
-    description: 'Learn about Render Properties and its focus on connecting real estate and lending professionals.',
+    description: 'Render Properties is a workspace that helps real estate agents, loan officers and service professionals connect, communicate and organize shared work.',
     eyebrow: 'About Render', heading: 'Built around the people behind every move.',
     intro: 'Render Properties brings real estate and lending professionals together around the relationships and opportunities that shape a home journey.',
-    heroImage: '/media/home-exterior.webp', imageAlt: 'A residential home surrounded by trees',
+    heroImage: '/media/team-meeting.webp', imageAlt: 'Real estate and lending professionals meeting in a conference room',
     sections: [
       { heading: 'Connection with a purpose', paragraphs: ['Buying, selling, and financing a home involves many people. Clear communication between professionals can make it easier to understand responsibilities and keep the next step visible.', 'The public website is a starting point for home seekers and professionals. A separate member workspace brings profiles, connections, messages, and assigned leads together.'] },
       { heading: 'What guides the experience', items: [
@@ -235,16 +273,19 @@ export const pages = [
     faqs: [
       { question: 'Is Render a public website or a professional app?', answer: 'Both. The public website shares information, and the separate workspace is designed for signed-in members.' },
       { question: 'What can professionals do in Render?', answer: 'Members can maintain a profile, manage professional connections and conversations, and review leads available to their accounts.' },
+      { question: 'Who is Render built for?', answer: 'Real estate agents, loan officers and the service professionals who support home transactions.' },
+      { question: 'Is Render a lender or a brokerage?', answer: 'No. Render is a workspace that helps professionals connect and organize their work. It does not make loans or represent buyers or sellers.' },
+      { question: 'Where can I learn more?', answer: 'Read how Render works, explore the resource library, or contact us with a question.' },
     ],
     related: [{ href: '/how-it-works', label: 'How Render works' }, { href: '/for-loan-officers', label: 'For loan officers' }, { href: '/for-real-estate-agents', label: 'For real estate agents' }],
     cta: { title: 'Get to know the experience.', text: 'See how profiles, connections, and lead management fit together.', label: 'See how it works', href: '/how-it-works' },
   },
   {
-    path: '/contact', title: 'Contact and Inquiries | Render Properties',
-    description: 'Find the right starting point for a home inquiry or explore the Render professional workspace.',
+    path: '/contact', title: 'Contact Render Properties and Find the Right Start | Render',
+    description: 'Find the right starting point: home buying, selling and refinancing guides for consumers, or sign in and onboarding help for real estate professionals.',
     eyebrow: 'Contact', heading: 'Find the right place to start.',
     intro: 'Whether you are exploring a home journey or the professional workspace, choose the path that fits your question.',
-    heroImage: '/media/house-detail.webp', imageAlt: 'House keys resting on a wooden counter',
+    heroImage: '/media/workspace-desk.webp', imageAlt: 'A laptop, phone, house keys and notebook on a tidy desk',
     sections: [
       { heading: 'For home seekers', paragraphs: ['Explore the pages for buying, selling, and refinancing to prepare for a conversation. Each page includes questions to consider and an inquiry form that shows whether it is available.'], items: [
         { title: 'Buying', text: 'Consider your home search priorities and the questions to bring to a real estate professional.' },
@@ -256,13 +297,15 @@ export const pages = [
     faqs: [
       { question: 'How can I reach a professional I am connected with?', answer: 'Sign in to the workspace and open Messages to continue a conversation with an accepted connection.' },
       { question: 'Should I include sensitive financial details?', answer: 'No. Do not include financial account numbers or other sensitive financial information in an initial inquiry.' },
+      { question: 'Are online inquiry forms open?', answer: 'Not yet. Inquiry forms are shown on the buying, selling and refinancing pages, but they are not accepting submissions in this preview.' },
+      { question: 'I am a professional. How do I join?', answer: 'Create an account, confirm your email, complete your profile and request the role that fits your work.' },
     ],
     related: [{ href: '/buy-property', label: 'Buying a home' }, { href: '/sell-property', label: 'Selling a home' }, { href: '/refinance-quote', label: 'Exploring refinancing' }, { href: '/how-it-works', label: 'Explore the workspace' }],
     cta: { title: 'Continue the conversation.', text: 'Sign in to manage your account and message your accepted professional connections.', label: 'Open the workspace', href: '/app/sign-in' },
   },
   {
-    path: '/buy-property', title: 'Buying a Home | Render Properties',
-    description: 'Prepare for a home purchase with questions about your priorities, financing, and the professionals who can help.',
+    path: '/buy-property', title: 'Buying a Home: How to Prepare and Who to Talk To | Render',
+    description: 'Prepare for a home purchase with questions about your priorities, financing and preapproval, and how to choose the agent and lender who fit you best.',
     eyebrow: 'Buying a home', heading: 'A clearer start to your home search.',
     intro: 'Buying a home brings together your plans, your finances, and the people who can guide you. Start by identifying what matters most to you.',
     heroImage: '/media/home-exterior.webp', imageAlt: 'A home exterior with a landscaped entrance', kind: 'inquiry', inquiryKind: 'buyer',
@@ -277,13 +320,15 @@ export const pages = [
     faqs: [
       { question: 'Do I need financing figured out before I start looking?', answer: 'You can explore homes while learning about financing. A lending professional can explain the process and what information may be useful.' },
       { question: 'What should I include in an initial inquiry?', answer: 'Share the basic contact and location details requested. Do not include financial account numbers or other sensitive financial details.' },
+      { question: 'What is the difference between prequalification and preapproval?', answer: 'Lenders use the terms differently. Both letters describe how much a lender may lend based on certain assumptions, and neither is a guaranteed loan offer.' },
+      { question: 'Do I have to use a lender my agent suggests?', answer: 'No. You choose your own lender and agent.' },
     ],
     related: [{ href: '/sell-property', label: 'Selling a home' }, { href: '/refinance-quote', label: 'Exploring refinancing' }, { href: '/resources', label: 'Browse resources' }],
     cta: { title: 'Start a conversation.', text: 'Share your plans when the inquiry form is available. Please leave out sensitive financial details.', label: 'View inquiry form', href: '#inquiry' },
   },
   {
-    path: '/sell-property', title: 'Selling a Home | Render Properties',
-    description: 'Prepare for a home sale with questions about your timeline, property, and working with a real estate professional.',
+    path: '/sell-property', title: 'Selling a Home: Plan Your Timeline and Agent | Render',
+    description: 'Prepare for a home sale with questions about your timeline, your property and choosing a listing agent, plus the costs to plan for before you list.',
     eyebrow: 'Selling a home', heading: 'Make a thoughtful plan for your next move.',
     intro: 'Selling a home starts with understanding your goals and finding the right support for the decisions ahead.',
     heroImage: '/media/neighborhood.webp', imageAlt: 'Homes in a residential neighborhood', kind: 'inquiry', inquiryKind: 'seller',
@@ -298,16 +343,18 @@ export const pages = [
     faqs: [
       { question: 'What information should I gather before speaking with an agent?', answer: 'Start with your property’s basic details, your desired timing, and any questions you have about the process.' },
       { question: 'Does an inquiry guarantee a sale or a particular price?', answer: 'No. An inquiry is a way to begin a conversation; outcomes depend on many factors.' },
+      { question: 'How do I choose a listing agent?', answer: 'Interview more than one and compare their market knowledge, marketing plan, communication and the terms of their listing agreement.' },
+      { question: 'Can I sell and buy at the same time?', answer: 'Many people do. Talk with your agent and a lender early about how the timing and financing of both transactions fit together.' },
     ],
     related: [{ href: '/buy-property', label: 'Buying a home' }, { href: '/refinance-quote', label: 'Exploring refinancing' }, { href: '/resources', label: 'Browse resources' }],
     cta: { title: 'Start with your questions.', text: 'Share your plans when the inquiry form is available. Please leave out sensitive financial details.', label: 'View inquiry form', href: '#inquiry' },
   },
   {
-    path: '/refinance-quote', title: 'Explore Refinancing | Render Properties',
-    description: 'Prepare to discuss refinancing options, costs, and timing with a qualified lending professional.',
+    path: '/refinance-quote', title: 'Explore Mortgage Refinancing Options and Costs | Render',
+    description: 'Prepare to discuss refinancing with a qualified lending professional: your goals, closing costs, loan terms, timing and how to compare Loan Estimates.',
     eyebrow: 'Refinancing', heading: 'Explore what refinancing could mean for you.',
     intro: 'A new loan can change the terms of an existing mortgage. Start with your goals and ask a lending professional to help you understand the options and costs.',
-    heroImage: '/media/interior.webp', imageAlt: 'An inviting living room in a home', kind: 'inquiry', inquiryKind: 'refinance',
+    heroImage: '/media/homeowners-consult.webp', imageAlt: 'A lending professional talking with homeowners at a kitchen table', kind: 'inquiry', inquiryKind: 'refinance',
     sections: [
       { heading: 'Prepare for the conversation', items: [
         { title: 'Your goal', text: 'Consider what you want to change and how long you expect to keep your home.' },
@@ -319,18 +366,20 @@ export const pages = [
     faqs: [
       { question: 'Will refinancing always reduce my costs?', answer: 'No. The result depends on the new loan’s terms, fees, and your circumstances. Ask a qualified lending professional to help you compare options.' },
       { question: 'What should I share in an initial inquiry?', answer: 'Provide only the basic contact and location information requested. Do not include account numbers or other sensitive financial information.' },
+      { question: 'What is a Loan Estimate?', answer: 'A form a lender must provide within three business days of receiving your application, showing the estimated rate, payment and closing costs.' },
+      { question: 'How long does refinancing take?', answer: 'It varies with the lender, your documents and the property. Ask each lender what they need and their usual timeline.' },
     ],
     related: [{ href: '/resources/understanding-refinancing', label: 'Refinancing questions guide' }, { href: '/buy-property', label: 'Buying a home' }, { href: '/sell-property', label: 'Selling a home' }],
     cta: { title: 'Take the next step when you are ready.', text: 'Share your plans when the inquiry form is available. Please leave out sensitive financial details.', label: 'View inquiry form', href: '#inquiry' },
   },
   {
-    path: '/realtor-register', title: 'Getting Started as an Agent | Render Properties',
-    description: 'Learn how real estate professionals can get started with a Render account, profile, and role request.',
+    path: '/realtor-register', title: 'How Real Estate Agents Get Started on Render | Render',
+    description: 'How real estate agents get started with Render: create an account, confirm your email, complete your profile and request the agent role for review.',
     eyebrow: 'Agent onboarding', heading: 'Start building your professional presence.',
     intro: 'Create a Render account, complete your profile, and request the real estate professional role to begin using the member workspace.',
-    heroImage: '/media/house-detail.webp', imageAlt: 'House keys resting on a wooden counter',
+    heroImage: '/media/agent-phone.webp', imageAlt: 'A real estate agent checking her phone by an office window',
     sections: [
-      { heading: 'Getting started', items: [
+      { heading: 'Getting started', sequence: true, items: [
         { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },
         { title: 'Complete your profile', text: 'Add accurate professional information that helps represent your work.' },
         { title: 'Request your role', text: 'Submit a request for the real estate professional role. A request is subject to review.' },
@@ -340,18 +389,20 @@ export const pages = [
     faqs: [
       { question: 'Is a professional role granted immediately?', answer: 'No. The workspace supports a role request that is reviewed before approval.' },
       { question: 'Will creating a profile guarantee leads?', answer: 'No. A profile and connection do not guarantee lead assignments.' },
+      { question: 'What do I need to sign up?', answer: 'An email address you can access. After confirming it, you can complete your profile and request the real estate professional role.' },
+      { question: 'Can I use Render before my role is approved?', answer: 'You can sign in and complete your profile. Directory search and lead tools become available after your role is approved.' },
     ],
     related: [{ href: '/for-real-estate-agents', label: 'Explore the agent experience' }, { href: '/professional-connections', label: 'How connections work' }, { href: '/lender-register', label: 'Lender getting started' }],
     cta: { title: 'Create your Render account.', text: 'It takes a few minutes. Confirm your email, finish your profile, then request your role.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
   {
-    path: '/lender-register', title: 'Getting Started as a Lender | Render Properties',
-    description: 'Learn how lending professionals can create a Render account, complete a profile, and request their role.',
+    path: '/lender-register', title: 'How Loan Officers Get Started on Render | Render Properties',
+    description: 'How loan officers get started with Render: create an account, confirm your email, add professional details and request the lending role for review.',
     eyebrow: 'Lender onboarding', heading: 'Set up your place to work with Render.',
     intro: 'Create an account, add your professional details, and request the lending role to begin exploring the member workspace.',
-    heroImage: '/media/home-exterior.webp', imageAlt: 'A residential home exterior',
+    heroImage: '/media/loan-officer-desk.webp', imageAlt: 'A loan officer at a desk with a laptop and phone',
     sections: [
-      { heading: 'Getting started', items: [
+      { heading: 'Getting started', sequence: true, items: [
         { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },
         { title: 'Complete your profile', text: 'Add accurate professional details and keep them current.' },
         { title: 'Request your role', text: 'Submit a request for the lending professional role. A request is subject to review.' },
@@ -361,18 +412,20 @@ export const pages = [
     faqs: [
       { question: 'Does an account automatically include a territory?', answer: 'No. Territory records and commercial terms are separate from account creation.' },
       { question: 'How does the lending role become active?', answer: 'Members submit a role request, which is reviewed before approval.' },
+      { question: 'What can I do after approval?', answer: 'Search the member directory, connect with agents, message accepted connections and work the leads allocated to your account.' },
+      { question: 'Is there a cost to create an account?', answer: 'Creating an account does not require payment. Any paid program would be offered separately with its own terms.' },
     ],
     related: [{ href: '/for-loan-officers', label: 'Explore the loan officer experience' }, { href: '/lead-management', label: 'Explore lead management' }, { href: '/territories', label: 'Understand territories' }],
     cta: { title: 'Create your Render account.', text: 'It takes a few minutes. Confirm your email, finish your profile, then request your role.', label: 'Create your account', href: '/app/sign-in?start=account' },
   },
   {
-    path: '/vendor-register', title: 'Getting Started as a Service Professional | Render Properties',
-    description: 'Learn how service professionals can create a Render account and request their professional role.',
+    path: '/vendor-register', title: 'Getting Started as a Service Professional on Render',
+    description: 'How inspectors, title teams, movers and other service professionals create a Render account, choose categories and request their role for review.',
     eyebrow: 'Service professional onboarding', heading: 'Introduce your work to the Render community.',
     intro: 'Service professionals can begin by creating an account, adding their details, and requesting a professional role in the workspace.',
-    heroImage: '/media/house-detail.webp', imageAlt: 'House keys resting on a wooden counter',
+    heroImage: '/media/team-meeting.webp', imageAlt: 'Professionals meeting around a conference table',
     sections: [
-      { heading: 'Getting started', items: [
+      { heading: 'Getting started', sequence: true, items: [
         { title: 'Create an account', text: 'Sign up with an email address you can access, then confirm it from your inbox.' },
         { title: 'Complete your details', text: 'Add accurate information about your professional work.' },
         { title: 'Request your role', text: 'Submit a service professional role request for review.' },
@@ -382,6 +435,8 @@ export const pages = [
     faqs: [
       { question: 'Is the service professional role reviewed?', answer: 'Yes. The workspace supports a role request and an administrator review process.' },
       { question: 'Does a profile guarantee referrals?', answer: 'No. A profile is not a promise of referrals or a particular business outcome.' },
+      { question: 'How will agents and loan officers find me?', answer: 'If you publish your listing, approved members can find you in the vendor directory by category, name or company and location.' },
+      { question: 'How many categories can I choose?', answer: 'You can choose the categories that describe your work, up to twenty.' },
     ],
     related: [{ href: '/how-it-works', label: 'How Render works' }, { href: '/realtor-register', label: 'Agent getting started' }, { href: '/lender-register', label: 'Lender getting started' }],
     cta: { title: 'Create your Render account.', text: 'It takes a few minutes. Confirm your email, finish your profile, then request your role.', label: 'Create your account', href: '/app/sign-in?start=account' },

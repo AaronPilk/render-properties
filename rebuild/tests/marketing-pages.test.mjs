@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { pages } from '../scripts/marketing-content.mjs'
+import { pages, stagedPages } from '../scripts/marketing-content.mjs'
 
 const expectedPaths = [
   '/for-loan-officers', '/for-real-estate-agents', '/how-it-works', '/lead-management', '/professional-connections', '/territories',
@@ -11,7 +11,9 @@ const expectedPaths = [
 const originalPaths = ['/buy-property', '/sell-property', '/refinance-quote', '/realtor-register', '/lender-register', '/vendor-register']
 const inquiryKinds = new Map([['/buy-property','buyer'],['/sell-property','seller'],['/refinance-quote','refinance']])
 const origin = 'https://preview.example'
-const validPaths = new Set(['/', ...expectedPaths])
+// Staged guides are generated and linked; routing them is a separate release step.
+const stagedPaths = stagedPages.map(page => page.path)
+const validPaths = new Set(['/', ...expectedPaths, ...stagedPaths])
 const htmlPath = path => new URL(`../public/marketing/${path === '/' ? 'index' : path.slice(1)}.html`, import.meta.url)
 const htmlFor = path => readFile(htmlPath(path), 'utf8')
 const entities = { amp:'&', lt:'<', gt:'>', quot:'"', apos:"'", nbsp:' ' }
@@ -44,7 +46,7 @@ test('manifest includes all expected distinct public pages', () => {
 
 test('every generated page has distinct complete metadata and declares the preview noindex', async () => {
   const titles = new Set(), descriptions = new Set(), headings = new Set()
-  for (const path of ['/', ...expectedPaths]) {
+  for (const path of ['/', ...expectedPaths, ...stagedPaths]) {
     const html = await htmlFor(path)
     const title = oneMatch(html, /<title\b[^>]*>([\s\S]*?)<\/title>/gi, `${path} title`)
     const description = oneMatch(html, /<meta\s+name="description"\s+content="([^"]+)"\s*\/?\s*>/gi, `${path} description`)
@@ -61,7 +63,7 @@ test('every generated page has distinct complete metadata and declares the previ
 })
 
 test('visible questions and answers match each page FAQ structured data', async () => {
-  for (const page of pages) {
+  for (const page of [...pages, ...stagedPages]) {
     const html = await htmlFor(page.path)
     const visible = [...html.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([^<]*)<\/summary>\s*<p\b[^>]*>([^<]*)<\/p>\s*<\/details>/gi)].map(match => ({question:text(match[1]),answer:text(match[2])}))
     assert.deepEqual(visible, page.faqs, `${page.path} visible FAQ differs from its content`)
@@ -79,7 +81,7 @@ test('homepage keeps links to the original public pages', async () => {
 })
 
 test('public page links target known pages, the workspace, or a valid local anchor', async () => {
-  for (const path of ['/', ...expectedPaths]) {
+  for (const path of ['/', ...expectedPaths, ...stagedPaths]) {
     const html = await htmlFor(path)
     for (const match of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)) {
       const href = decode(match[1])

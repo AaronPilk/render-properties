@@ -93,7 +93,7 @@ Scope: presentation only, across the public site, the member workspace and the a
 
 1. **Sign-up entry route.** The `?start=account` read in `AuthScreen` is a UI shortcut. If you'd rather have a dedicated `/app/sign-up` route, add it in `src/auth/route.ts` with tests, then point the public links at it. The links live in the `signUp` constant in `build-marketing.mjs`.
 2. **Home Screen install from the public site.** The web manifest is linked only from the app's `index.html`, scoped to `/app/`. The install steps on the home page send people to `/app/` first, which is correct today. A real "Install" prompt would need a `beforeinstallprompt` handler in the app, plus a decision on whether to show it before sign-in.
-3. **Push from the marketing copy.** The copy says notifications work "on supported devices" and that members choose which updates they get. This matches the existing PushPreferences screen. Check this claim again if the push scope changes.
+3. **Push from the marketing copy.** The copy says notifications work "on supported devices" and that members can turn device notifications on or off for each device. Members cannot choose individual update types; that claim was removed in round two. Check this wording again if the push scope changes.
 4. **Media.** No new images were added; every image is already in `/public/media/`. If you add hero assets later, put them in the sitemap's image allowlist.
 
 ## Remaining UI issues
