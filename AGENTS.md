@@ -1,1 +1,3 @@
 Before building or changing the UI, read DESIGN.md in the repository root. Preserve the separation between the public website and the member application, and keep the existing production site and customer data untouched during rebuild work.
+
+Before changing marketplace, billing, lead ownership or routing behavior, read rebuild/PRODUCT-RULES.md and rebuild/BUILD-STATUS.md. Richard's consolidated December 5 decisions supersede conflicting historical briefs: one shared LO/Realtor DMA pool, no territories or mandatory matching, no automatic charges, and GoHighLevel only as an optional paid add-on. Distinguish the local policy/demo foundation from the still-unmigrated running application; do not claim that documentation or simulated flows are deployed behavior.

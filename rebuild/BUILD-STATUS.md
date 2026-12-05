@@ -1,6 +1,16 @@
 # Development build status
 
-Updated December 4, 2026. Implemented behavior below is not a production-readiness declaration.
+Updated December 5, 2026. Implemented behavior below is not a production-readiness declaration.
+
+## Current software direction: confirmed DMA marketplace
+
+[PRODUCT-RULES.md](PRODUCT-RULES.md) supersedes conflicting earlier concepts. Both verified loan officers and Realtors buy nonexpiring DMA credits and share one rotation. No territories/exclusive ZIP rights, mandatory matching, automatic charges or included GoHighLevel. My Realtors supports a free direct handoff while the loan officer keeps ownership. GHL is an optional paid add-on; Twilio is direct.
+
+The first local foundation adds a pure allocation planner, market-local communication hours and an offline synthetic demo. See [marketplace scope and commands](worker/marketplace/README.md) and [proposed schema](design/DMA-MARKETPLACE-SCHEMA.md). These are not connected to request handlers or the database. The current app still has lender-only ownership, accepted-match handoff checks and legacy territory screens; those require an explicit migration and application update. The approved public design is unchanged.
+
+Remaining marketplace work includes database transactions/RLS/concurrency, verified credit purchases, direct handoff permissions, member/admin screens, provider delivery, migration and activation review. No new marketplace workflow is deployed or enabled by this foundation.
+
+Local verification on December 5: **246/246 automated tests passed**, including 21 new routing/hour tests; lint and build passed. The offline demo passed **9 synthetic scenarios**. Purchases, missed-call intents and direct handoff in that demo use an in-memory harness, not real payment, messaging or permission services. No database/concurrency, hosted-provider or browser checks of the new marketplace are claimed. Code review added protection against delayed events reaching a later owner and overlapping historical ownership windows.
 
 ## Implemented
 
@@ -14,7 +24,7 @@ Updated December 4, 2026. Implemented behavior below is not a production-readine
 | Updates | Private in-app notifications and opt-in per-device web push with generic text, session-bound subscriptions and bounded retries. Push is configured on the rebuild preview; physical-device delivery has not been verified. |
 | Contacts | Private reviewed import from selected contacts where the browser supports its OS picker, manual entry or CSV; users explicitly share invitation links. No server email or SMS is sent. |
 | Administration | MFA, counts, role review, audited lead operations, provider mapping, territories and provisioning recovery |
-| Territories | Time-bound ZIP grants and atomic exclusive ZIP packages, revocation and overlap protection. Admins can configure optional routing by source; it defaults off pending Richard’s rules. No checkout or automatic contact disclosure. |
+| Legacy territories (retiring) | Time-bound ZIP grants/packages exist in the current code. Richard has ruled out territories and exclusive ZIP rights. Routing stays off; retire the surfaces/paths with a history-preserving migration. No checkout or automatic contact disclosure. |
 | Billing | Signed Stripe subscription webhooks, deduplication, provider reconciliation, mode isolation, leases, expiring status and account mapping |
 | HighLevel | Manual provisioning queue, conditional schedule, uncertain-outcome handling and admin reconciliation; no automatic retry of uncertain creation |
 | Deployment | Cloudflare Worker, server secret template, security headers, health endpoint and conditional scheduled jobs |
@@ -39,7 +49,7 @@ Separate browser checks verified desktop directory filters, profile viewing and 
 - Stripe: isolated test credentials, endpoint and test-mode activation.
 - HighLevel: agency credentials/company ID, approved account mapping and activation. Creating a subaccount does not yet deliver user login access or configure snapshots/workflows.
 - SMTP: configuration and confirmation/recovery delivery verification. Synthetic users were created through the supported admin API without email.
-- Automatic ZIP routing: default off until the source scope and ownership rules are confirmed. Manual package and grant records do not charge users.
+- Automatic ZIP routing: off and superseded by the confirmed DMA model. Manual historical grants do not confer new marketplace rights or charge users.
 
 Web push is enabled in the separate preview configuration with server keys configured. It still requires explicit device permission, and provider acceptance or actual phone delivery has not been demonstrated end to end.
 
@@ -47,8 +57,8 @@ Exact variables: `SERVER-CONFIG.md`. Intake, Stripe and HighLevel execution flag
 
 ## Remaining product and release work
 
-- Commercial rules, ZIP pricing, account/organization ownership, routing scope/fallbacks and notification policy. Configurable ZIP routing is off by default; territory packages are not ZIP sales checkout.
-- Checkout, pricing, cancellation/portal, HighLevel invitations/login access, snapshots, CRM synchronization and outreach ownership.
+- Implement the confirmed DMA marketplace: both paying roles, versioned market/role offers, verified licenses, explicitly approved purchases, nonexpiring credits, atomic rotation and duplicate protection. Remaining launch settings are listed in PRODUCT-RULES.md. Retire territory and mandatory-match product features while preserving history.
+- Checkout, purchase history, controlled replacement/refund review and optional paid HighLevel invitations/login access, snapshots and CRM synchronization. No automatic replenishment or standard-lead GHL entitlement.
 - Pagination for remaining record lists beyond the directory, complete admin user lifecycle/support, spam controls and operational monitoring.
 - Profile/media upload and historical media, customer, relationship, lead and subscription migration with reconciliation and rollback rehearsal.
 - CMS/blog, public profile directories, final copy and complete SEO legacy route/redirect review.
